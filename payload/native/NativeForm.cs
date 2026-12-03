@@ -28,6 +28,8 @@ namespace WorkKit.Native
         private int _port = 57910;
         private int _eco = 57821;
         private int _tuner = 57822;
+        private int _errvault = 57911;
+        private int _memcore = 57912;
         private string _bindHost = "127.0.0.1";
 
         private sealed class ShellError
@@ -59,6 +61,9 @@ namespace WorkKit.Native
         private Panel _viewRepos;
         private Panel _viewEco;
 
+        /// <summary>概览页的「本套件模块」列表（五个服务 + 端口 + 在线状态）。</summary>
+        private ListView _moduleList;
+
         private Panel _footBar;
         private Label _footLeft;
         private Label _footRight;
@@ -68,7 +73,9 @@ namespace WorkKit.Native
         private DateTime _lastTick = DateTime.MinValue;
         private int _failStreak;
         private bool _autoStarted;
-        private int _upCount = 3;
+        private int _upCount = 5;
+        /// <summary>五个服务在线状态：索引库 / 看板 / 降温 / 报错库 / 记忆库。</summary>
+        private bool[] _serviceStates = new bool[5];
         private int _estTokens;
         private int _usageEvents;
         private string _lastStatusText = "";
@@ -199,6 +206,8 @@ namespace WorkKit.Native
                     _port = Api.Int(ports, "codevault", _port);
                     _eco = Api.Int(ports, "eco", _eco);
                     _tuner = Api.Int(ports, "tuner", _tuner);
+                    _errvault = Api.Int(ports, "errvault", _errvault);
+                    _memcore = Api.Int(ports, "memcore", _memcore);
                 }
             }
             catch
@@ -503,8 +512,8 @@ namespace WorkKit.Native
             title.Bounds = new Rectangle(0, 0, 320, 30);
             panel.Controls.Add(title);
 
-            Label sub = Ui.Text("数据来自本机三个服务的 HTTP 接口，每 4 秒刷新一次。", Theme.Small, Theme.Faint);
-            sub.Bounds = new Rectangle(0, 32, 620, 20);
+            Label sub = Ui.Text("数据来自本机五个服务的 HTTP 接口，每 4 秒刷新一次；双击模块可用浏览器打开。", Theme.Small, Theme.Faint);
+            sub.Bounds = new Rectangle(0, 32, 700, 20);
             panel.Controls.Add(sub);
 
             _kpiProjects = MakeCard(panel, 0, 64, "项目", "—");
@@ -517,14 +526,37 @@ namespace WorkKit.Native
             panel.Controls.Add(recentTitle);
 
             _recentProjects = Ui.List("项目", "类型", "状态", "概要");
-            _recentProjects.Bounds = new Rectangle(0, 196, 900, 300);
-            _recentProjects.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
+            _recentProjects.Bounds = new Rectangle(0, 196, 900, 150);
+            _recentProjects.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             _recentProjects.Columns[0].Width = 200;
             _recentProjects.Columns[1].Width = 110;
             _recentProjects.Columns[2].Width = 100;
             _recentProjects.Columns[3].Width = 420;
             Draw.ListView(_recentProjects);
             panel.Controls.Add(_recentProjects);
+
+            // 本套件模块：五个服务一屏看全，双击用浏览器打开
+            Label modTitle = Ui.Text("本套件模块", Theme.Section, Theme.Text);
+            modTitle.Bounds = new Rectangle(0, 360, 240, 24);
+            panel.Controls.Add(modTitle);
+
+            _moduleList = Ui.List("模块", "端口", "状态", "用途");
+            _moduleList.Bounds = new Rectangle(0, 388, 900, 210);
+            _moduleList.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
+            _moduleList.Columns[0].Width = 190;
+            _moduleList.Columns[1].Width = 70;
+            _moduleList.Columns[2].Width = 70;
+            _moduleList.Columns[3].Width = 420;
+            _moduleList.DoubleClick += delegate
+            {
+                if (_moduleList.SelectedItems.Count == 0) return;
+                string url = Convert.ToString(_moduleList.SelectedItems[0].Tag);
+                if (string.IsNullOrEmpty(url)) return;
+                try { Process.Start(url); }
+                catch { AddError("模块", "打开失败：" + url); }
+            };
+            Draw.ListView(_moduleList);
+            panel.Controls.Add(_moduleList);
 
             return panel;
         }
@@ -844,22 +876,31 @@ namespace WorkKit.Native
                 delegate { return Api.GetOk("http://127.0.0.1:" + _eco + "/api/health", probeTimeout); });
             Task<bool> probeTuner = Task.Factory.StartNew(
                 delegate { return Api.GetOk("http://127.0.0.1:" + _tuner + "/api/health", probeTimeout); });
+            Task<bool> probeErr = Task.Factory.StartNew(
+                delegate { return Api.GetOk("http://127.0.0.1:" + _errvault + "/api/health", probeTimeout); });
+            Task<bool> probeMem = Task.Factory.StartNew(
+                delegate { return Api.GetOk("http://127.0.0.1:" + _memcore + "/api/health", probeTimeout); });
 
-            Task[] probes = new Task[] { probeCv, probeEco, probeTuner };
+            Task[] probes = new Task[] { probeCv, probeEco, probeTuner, probeErr, probeMem };
             // 再兜一层总超时，防止某个探测因为 DNS/防火墙卡得比 request.Timeout 更久
             Task.WaitAll(probes, probeTimeout + 300);
 
             bool okCv = probeCv.Status == TaskStatus.RanToCompletion && probeCv.Result;
             bool okEco = probeEco.Status == TaskStatus.RanToCompletion && probeEco.Result;
             bool okTuner = probeTuner.Status == TaskStatus.RanToCompletion && probeTuner.Result;
+            bool okErr = probeErr.Status == TaskStatus.RanToCompletion && probeErr.Result;
+            bool okMem = probeMem.Status == TaskStatus.RanToCompletion && probeMem.Result;
 
-            int up = (okCv ? 1 : 0) + (okEco ? 1 : 0) + (okTuner ? 1 : 0);
-            if (up < 3)
+            int up = (okCv ? 1 : 0) + (okEco ? 1 : 0) + (okTuner ? 1 : 0) + (okErr ? 1 : 0) + (okMem ? 1 : 0);
+            _serviceStates = new bool[] { okCv, okEco, okTuner, okErr, okMem };
+
+            if (up < 5)
             {
                 _failStreak += 1;
                 if (_failStreak >= 3)
                 {
-                    AddError("服务", (3 - up) + " 个服务无响应（" + _port + "/" + _eco + "/" + _tuner + "）");
+                    AddError("服务", (5 - up) + " 个服务无响应（" + _port + "/" + _eco + "/" + _tuner +
+                        "/" + _errvault + "/" + _memcore + "）");
                 }
             }
             else
@@ -869,6 +910,8 @@ namespace WorkKit.Native
 
             _upCount = up;
             SetStatus(up);
+            // 模块列表跟着状态刷新（离线也要显示，才能看出缺哪个）
+            RefreshModules();
 
             // 全部不通时直接返回：再往下每一个刷新都是一次超时，叠起来就是几秒白屏
             if (up == 0)
@@ -898,19 +941,61 @@ namespace WorkKit.Native
                 _port, _eco, _tuner, _usageEvents, _estTokens, DateTime.Now.ToString("HH:mm:ss"));
         }
 
+        /// <summary>
+        /// 概览页「本套件模块」列表：五个服务的端口与在线状态。
+        /// 双击一行用默认浏览器打开对应面板。
+        /// </summary>
+        private void RefreshModules()
+        {
+            if (_moduleList == null) return;
+
+            string[] names = new string[]
+            {
+                "索引库 CodeVault", "进度看板 Eco", "降温面板 Tuner", "报错库 errvault", "记忆库 memcore"
+            };
+            int[] ports = new int[] { _port, _eco, _tuner, _errvault, _memcore };
+            string[] uses = new string[]
+            {
+                "项目索引 / 设置 / 接口目录",
+                "任务进度 / 整机资源 / 进程归属",
+                "进程降温：内存回收 / 优先级 / 挂起",
+                "报错与卡死解法索引",
+                "能力清单 / 记忆正文 / 分类记忆"
+            };
+
+            int up = 0;
+            _moduleList.BeginUpdate();
+            _moduleList.Items.Clear();
+            for (int i = 0; i < names.Length; i += 1)
+            {
+                bool ok = _serviceStates != null && i < _serviceStates.Length && _serviceStates[i];
+                if (ok) up += 1;
+
+                ListViewItem item = new ListViewItem(names[i]);
+                item.SubItems.Add(":" + ports[i]);
+                item.SubItems.Add(ok ? "在线" : "离线");
+                item.SubItems.Add(uses[i]);
+                item.Tag = "http://127.0.0.1:" + ports[i] + "/";
+                _moduleList.Items.Add(item);
+            }
+            _moduleList.EndUpdate();
+
+            if (_kpiServices != null) _kpiServices.Text = up + "/5";
+        }
+
         private void SetStatus(int up)
         {
             if (_statusLabel == null) return;
             string text;
             Color color;
-            if (up == 3)
+            if (up == 5)
             {
-                text = "三个服务全部在线 · 索引库 " + _port;
+                text = "五个服务全部在线 · 入口 " + _port;
                 color = Theme.Ok;
             }
             else if (up > 0)
             {
-                text = up + "/3 服务在线（" + _port + " / " + _eco + " / " + _tuner + ")";
+                text = up + "/5 服务在线（" + _port + " / " + _eco + " / " + _tuner + ")";
                 color = Theme.Warn;
             }
             else
@@ -1600,8 +1685,18 @@ namespace WorkKit.Native
             {
                 try
                 {
-                    if (Api.GetOk("http://127.0.0.1:" + _port + "/api/health", 600)) return;
-                    AddErrorText("服务", "检测到服务未运行，正在后台启动…");
+                    // 逐个探测五个服务。
+                    // 只看 57910 是不够的：索引库在跑、记忆库没起时，面板里点开就是空白，
+                    // 而且 launch 永远不会被触发。缺任何一个都把全部拉起（launch.mjs all 幂等）。
+                    int[] ports = new int[] { _port, _eco, _tuner, _errvault, _memcore };
+                    int down = 0;
+                    foreach (int p in ports)
+                    {
+                        if (!Api.GetOk("http://127.0.0.1:" + p + "/api/health", 600)) down += 1;
+                    }
+                    if (down == 0) return;
+
+                    AddErrorText("服务", down + " 个服务未运行，正在后台启动全部…");
                     RunNodeTool("launch.mjs", "all");
                     OnUi(delegate { RefreshAll(); });
                 }
