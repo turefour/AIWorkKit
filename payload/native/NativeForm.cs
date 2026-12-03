@@ -1193,7 +1193,8 @@ namespace WorkKit.Native
                 row.SubItems.Add(Api.Str(map, "hash", "-"));
                 int dirtyCount = Api.Int(map, "dirty", 0);
                 row.SubItems.Add(dirtyCount.ToString());
-                row.SubItems.Add(Api.Int(map, "tracked", 0).ToString());
+                // 这一列是「文件数」。原来读 tracked（布尔），永远显示 0。
+                row.SubItems.Add(Api.Int(map, "files", 0).ToString());
                 row.SubItems.Add(Api.Str(map, "subject", ""));
                 if (dirtyCount > 0) row.ForeColor = Theme.Warn;
                 row.Tag = map;

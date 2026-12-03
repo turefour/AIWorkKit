@@ -133,7 +133,16 @@ const FALLBACK_REPOS = [
   { name: 'script-archive', path: SCRIPT_DIR }
 ];
 
-const REPO_CONFIG = path.join(VAULT_ROOT, 'config', 'repos.json');
+/*
+ * 仓库清单跟着**应用**走，不能用 vaultRoot。
+ *
+ * vaultRoot 是脚本仓库的数据目录（deploy.json 里配的 E:\AIWorkKit\scriptvault），
+ * 目标机上可能压根不存在；而清单文件由 adopt-project.mjs 写在
+ * apps/scriptvault/config/repos.json。
+ * 两者拼出来的路径不同，于是这里永远读不到 → 永远回退到下面 4 条 fallback，
+ * 表现就是「登记了几十个项目，仓库页只有 4 条」，和本地原生窗口对不上。
+ */
+const REPO_CONFIG = path.join(APP_ROOT, '..', 'scriptvault', 'config', 'repos.json');
 const REPOS = (() => {
   const cfg = readJsonSync(REPO_CONFIG, null);
   return cfg && Array.isArray(cfg.repos) && cfg.repos.length ? cfg.repos : FALLBACK_REPOS;
@@ -384,19 +393,38 @@ app.get('/api/scripts', (ctx) => {
   });
 });
 
+/*
+ * 13 个仓库 × 4 条 git 命令 ≈ 2.7 秒，而原生面板每 4 秒刷新一次、
+ * 网页也会重复拉。15 秒缓存既不掉队，也不会把机器压住。
+ */
+let repoCache = { at: 0, payload: null };
+const REPO_CACHE_MS = 15000;
+
 app.get('/api/repos', async (ctx) => {
+  if (repoCache.payload && Date.now() - repoCache.at < REPO_CACHE_MS) {
+    return ctx.json(200, { ...repoCache.payload, cached: true });
+  }
+
   const git = findGit();
   const repos = await Promise.all(
     REPOS.map(async (repo) => {
       if (!fs.existsSync(path.join(repo.path, '.git'))) {
         return { ...repo, tracked: false };
       }
-      const log = await run(git, ['log', '-1', '--format=%h%x09%ad%x09%s', '--date=short'], repo.path);
-      const status = await run(git, ['status', '--porcelain'], repo.path);
+      const [log, status, branch, files] = await Promise.all([
+        run(git, ['log', '-1', '--format=%h%x09%ad%x09%s', '--date=short'], repo.path),
+        run(git, ['status', '--porcelain'], repo.path),
+        run(git, ['rev-parse', '--abbrev-ref', 'HEAD'], repo.path),
+        run(git, ['ls-files'], repo.path)
+      ]);
       const parts = (log || '').split('\t');
       return {
         ...repo,
         tracked: true,
+        // 面板有「分支」和「文件数」两列，原来接口不返回这两个字段，
+        // 于是永远显示 "-" 和 0；tracked 是布尔值，被当成文件数读了。
+        branch: (branch || '').trim(),
+        files: files ? files.split('\n').filter(Boolean).length : 0,
         hash: parts[0] || '',
         date: parts[1] || '',
         subject: parts[2] || '',
@@ -404,7 +432,9 @@ app.get('/api/repos', async (ctx) => {
       };
     })
   );
-  ctx.json(200, { ok: true, git, repos });
+  const payload = { ok: true, git, repos };
+  repoCache = { at: Date.now(), payload };
+  ctx.json(200, payload);
 });
 
 app.get('/api/projects', (ctx) => {
