@@ -65,6 +65,7 @@
   .badge.hang { color: var(--warn); border-color: #5c4520; background: #2a2113; }
   .badge.blocked { color: var(--purple); border-color: #40335c; background: #221b30; }
   .badge.tool-fail { color: var(--accent); border-color: #234459; background: #152530; }
+.badge.patch-fail { color: #d6a35b; border-color: #4d3a1f; background: #241c10; }
   .badge.other { color: var(--dim); border-color: var(--line); background: var(--panel2); }
   .badge.resolved { color: var(--ok); border-color: #24503a; background: #14251c; }
   .badge.unresolved { color: var(--warn); border-color: #5c4520; background: #2a2113; }
@@ -154,6 +155,7 @@
       <option value="hang">hang 卡死</option>
       <option value="blocked">blocked 被拦截</option>
       <option value="tool-fail">tool-fail 工具失败</option>
+      <option value="patch-fail">patch-fail 修改失败</option>
     </select>
     <select id="fScope" class="filt">
       <option value="">全部范围</option>
@@ -208,6 +210,7 @@
           <option value="hang">hang 卡死</option>
           <option value="blocked">blocked 被拦截</option>
           <option value="tool-fail">tool-fail 工具失败</option>
+          <option value="patch-fail">patch-fail 修改失败</option>
         </select>
       </div>
       <div>
@@ -300,7 +303,8 @@ const KIND_LABEL = {
   error: 'error 报错',
   hang: 'hang 卡死',
   blocked: 'blocked 被拦截',
-  'tool-fail': 'tool-fail 工具失败'
+  'tool-fail': 'tool-fail 工具失败',
+  'patch-fail': 'patch-fail 修改失败'
 };
 const SCOPE_LABEL = { single: '单次任务', project: '单个项目', machine: '整机环境', global: '跨项目' };
 const REPRO_LABEL = { always: '必现', often: '经常', sometimes: '偶发', rare: '罕见' };
@@ -309,7 +313,7 @@ const SEV_LABEL = { blocker: '阻塞', major: '严重', minor: '轻微' };
 let cache = [];
 
 function badge(kind) {
-  const cls = ['error', 'hang', 'blocked', 'tool-fail'].includes(kind) ? kind : 'other';
+  const cls = ['error', 'hang', 'blocked', 'tool-fail', 'patch-fail'].includes(kind) ? kind : 'other';
   return '<span class="badge ' + cls + '">' + esc(KIND_LABEL[kind] || kind || '未知') + '</span>';
 }
 

@@ -45,6 +45,25 @@ export const SEVERITY = {
   minor: '轻微 · 绕一下就行'
 };
 
+/**
+ * 问题类型：检索时的分类维度。
+ *
+ * patch-fail 是单独一类，不和 error 混在一起 ——
+ * 「改了配置 / 改了数据 / 改完页面还是老样子」通常**不抛异常、日志也干净**，
+ * 表现像缓存、像没保存、像玄学，排查思路和报错完全不同：
+ *   1. 改的是不是它真正读的那份文件（路径对不对）
+ *   2. 值是启动时读进内存的常量吗（要不要重启）
+ *   3. 有没有被回滚（打包、脚本、git 检出）
+ * 所以要把「修改失败」单列，fix 里写清「它到底读哪份」。
+ */
+export const KINDS = {
+  error: '报错',
+  hang: '卡死',
+  blocked: '被拦截',
+  'tool-fail': '工具失败',
+  'patch-fail': '修改失败'
+};
+
 export function ensureDirs() {
   for (const d of [DATA_DIR, SNIPPET_DIR, LOG_DIR]) {
     if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true });
@@ -314,6 +333,8 @@ export function upsertEntry(input) {
   const pick = (k, dflt) =>
     input[k] !== undefined ? input[k] : (existing && existing[k] !== undefined ? existing[k] : dflt);
 
+  const kindValue = String(pick('kind', 'error') || 'error').trim();
+
   const entry = {
     id,
     at: input.at || (existing && existing.at) || nowIso(),
@@ -321,7 +342,7 @@ export function upsertEntry(input) {
     // 单调递增的版本号：给检索缓存当失效戳。
     // 不能只靠 updatedAt —— 它只精确到秒，同秒内的修改无法区分。
     rev: existing ? (existing.rev || 0) + 1 : 1,
-    kind: pick('kind', 'error'),
+    kind: KINDS[kindValue] ? kindValue : 'error',
     tool: pick('tool', ''),
     goal: pick('goal', ''),
     symptom: pick('symptom', ''),
