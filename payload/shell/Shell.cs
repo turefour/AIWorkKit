@@ -200,6 +200,8 @@ namespace AIWorkKit
         private int _port = 57910;
         private int _eco = 57821;
         private int _tuner = 57822;
+        private int _errvault = 57911;
+        private int _memcore = 57912;
         private string _host = "127.0.0.1";
 
         private Process _edge;
@@ -731,6 +733,8 @@ namespace AIWorkKit
                         if (map.ContainsKey("codevault")) _port = ToInt(map["codevault"], _port);
                         if (map.ContainsKey("eco")) _eco = ToInt(map["eco"], _eco);
                         if (map.ContainsKey("tuner")) _tuner = ToInt(map["tuner"], _tuner);
+                if (map.ContainsKey("errvault")) _errvault = ToInt(map["errvault"], _errvault);
+                if (map.ContainsKey("memcore")) _memcore = ToInt(map["memcore"], _memcore);
                     }
                 }
             }
@@ -843,7 +847,11 @@ namespace AIWorkKit
             Cursor = Cursors.WaitCursor;
             try
             {
-                if (!PortOpen(_port))
+                // 逐个探测五个服务：只看 _port 的话，索引库在跑、记忆库没起时
+                // 不会触发启动，面板点开就是空白。
+                bool anyDown = !PortOpen(_port) || !PortOpen(_eco) || !PortOpen(_tuner) ||
+                               !PortOpen(_errvault) || !PortOpen(_memcore);
+                if (anyDown)
                 {
                     // 一次拉起全部服务（原来只起 codevault，Eco/Tuner/errvault 永远不自启）
                     _tray.BalloonTipText = "正在启动全部服务…";
