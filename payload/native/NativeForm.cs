@@ -128,6 +128,21 @@ namespace WorkKit.Native
                 _kitRoot = Path.GetDirectoryName(Application.ExecutablePath);
             }
             _kitRoot = Path.GetFullPath(_kitRoot);
+
+            // Native.exe 位于 <套件>\payload\native\ 下，而 config / runtime / tools
+            // 都在上一层（payload\）。只按 exe 所在目录拼路径会得到
+            // payload\native\config\deploy.json（不存在）与 payload\native\runtime\node.exe
+            // （也不存在）—— 服务拉不起来，界面就一直是空的。
+            // 这里向上找一层，找不到才退回 exe 目录。
+            if (!File.Exists(Path.Combine(_kitRoot, "config", "deploy.json")))
+            {
+                string parent = Path.GetDirectoryName(_kitRoot);
+                if (!string.IsNullOrEmpty(parent) && File.Exists(Path.Combine(parent, "config", "deploy.json")))
+                {
+                    _kitRoot = parent;
+                }
+            }
+
             ReadConfig();
 
             Text = "AIWorkKit 工作套件 · 原生版";
