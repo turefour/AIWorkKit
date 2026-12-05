@@ -21,7 +21,7 @@
   border-radius: 10px;
   border: 1px solid rgba(255, 195, 87, 0.34);
   background: rgba(255, 195, 87, 0.08);
-  color: #ffd58a;
+  color: #a3711c;
   font-size: 11.5px;
   line-height: 1.5;
 }
@@ -43,7 +43,7 @@
 }
 
 .job-row:hover {
-  background: rgba(255, 255, 255, 0.025);
+  background: rgba(27, 36, 48, 0.05);
 }
 
 .job.expanded {
@@ -89,7 +89,7 @@
 }
 
 .kv b {
-  color: #c3d4ec;
+  color: #33404f;
   font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -144,7 +144,7 @@
 }
 
 .step.completed .step-text {
-  color: #8fa3bd;
+  color: #566578;
   text-decoration: line-through;
   text-decoration-color: rgba(143, 163, 189, 0.5);
 }
@@ -164,7 +164,7 @@
 }
 
 .step.pending .step-icon {
-  color: #5d6f88;
+  color: #8b97a7;
 }
 
 .job-log {
@@ -179,7 +179,7 @@
   gap: 8px;
   font-family: var(--mono);
   font-size: 10.5px;
-  color: #9db0cb;
+  color: #566578;
 }
 
 .job-log-head .muted {
@@ -197,7 +197,7 @@
   font-family: var(--mono);
   font-size: 10.5px;
   line-height: 1.55;
-  color: #a9bdd8;
+  color: #566578;
   white-space: pre-wrap;
   word-break: break-all;
 }
@@ -215,7 +215,7 @@ button.mini {
   padding: 1px 6px;
   border-radius: 5px;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(27, 36, 48, 0.05);
   color: var(--muted);
   cursor: pointer;
 }
@@ -260,8 +260,8 @@ button.mini:hover {
   overflow: hidden;
   border-radius: 16px;
   border: 1px solid var(--line-strong);
-  background: linear-gradient(180deg, #10161f, #0a0f17);
-  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.92);
+  background: linear-gradient(180deg, #ffffff, #f7f9fc);
+  box-shadow: 0 40px 90px -30px rgba(27, 36, 48, 0.08);
   animation: rise 0.18s ease both;
 }
 
@@ -272,7 +272,7 @@ button.mini:hover {
   gap: 12px;
   padding: 10px 14px;
   border-bottom: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(27, 36, 48, 0.05);
 }
 
 .m-title {
@@ -312,8 +312,8 @@ button.mini:hover {
   padding: 6px 14px;
   font-family: var(--mono);
   font-size: 10.5px;
-  color: #9db0cb;
-  background: rgba(0, 0, 0, 0.25);
+  color: #566578;
+  background: rgba(27, 36, 48, 0.08);
 }
 
 .m-code-head span:first-child {
@@ -331,7 +331,7 @@ button.mini:hover {
   font-family: var(--mono);
   font-size: 11px;
   line-height: 1.6;
-  color: #b9c8dc;
+  color: #33404f;
 }
 
 .m-pre-empty {
@@ -347,14 +347,14 @@ button.mini:hover {
 }
 
 .m-line:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(27, 36, 48, 0.05);
 }
 
 .m-ln {
   flex: none;
   width: 46px;
   text-align: right;
-  color: #4e6076;
+  color: #a7b2c0;
   user-select: none;
 }
 
@@ -381,7 +381,7 @@ button.mini:hover {
 .m-bar {
   height: 7px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(27, 36, 48, 0.05);
   overflow: hidden;
 }
 
@@ -424,7 +424,7 @@ button.mini:hover {
 }
 
 .m-command code {
-  color: #9db0cb;
+  color: #566578;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -439,7 +439,7 @@ button.mini:hover {
 .m-log-head {
   font-family: var(--mono);
   font-size: 10.5px;
-  color: #9db0cb;
+  color: #566578;
 }
 
 .m-log {
@@ -453,7 +453,7 @@ button.mini:hover {
   font-family: var(--mono);
   font-size: 10.5px;
   line-height: 1.55;
-  color: #a9bdd8;
+  color: #566578;
   white-space: pre-wrap;
   word-break: break-all;
 }
@@ -469,7 +469,7 @@ button.mini:hover {
 }
 
 .plugin.disabled .plugin-dot {
-  background: #3a4759;
+  background: #c2cddd;
 }
 
 .plugin-toggle.on {
@@ -478,8 +478,8 @@ button.mini:hover {
 }
 
 .flag-off {
-  color: #8c9cb6;
-  background: rgba(255, 255, 255, 0.06);
+  color: #566578;
+  background: rgba(27, 36, 48, 0.05);
   border: 1px solid var(--line);
 }
 

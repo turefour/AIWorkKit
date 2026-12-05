@@ -67,6 +67,15 @@ const APPS = {
     args: (cfg) => ['--port', String(Number(cfg.ports.memcore) || 57912)],
     env: (cfg) => ({ MEMCORE_HOST: cfg.host }),
     open: false
+  },
+  scriptvault: {
+    label: '脚本库 ScriptVault',
+    entry: path.join('apps', 'scriptvault', 'server.mjs'),
+    // 旧 deploy.json 没有 scriptvault 键，与其它新服务一样留兜底端口
+    port: (cfg) => Number(cfg.ports.scriptvault) || 57913,
+    args: (cfg) => ['--port', String(Number(cfg.ports.scriptvault) || 57913)],
+    env: (cfg) => ({ SCRIPTVAULT_HOST: cfg.host }),
+    open: false
   }
 };
 

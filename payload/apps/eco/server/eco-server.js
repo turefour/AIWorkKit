@@ -850,6 +850,14 @@ function readProcessCommand(pid) {
 
 /** 静态文件：交给共享实现（MIME 表、HEAD、路径穿越校验统一）。 */
 function serveStatic(req, res, pathname) {
+  /* 统一主题：/shared/theme.css -> apps/_shared/ui/theme.css */
+  if (pathname === '/shared' || pathname.startsWith('/shared/')) {
+    const sub = pathname.slice('/shared'.length).replace(/^\/+/, '') || 'theme.css';
+    const sharedDir = path.join(WEB_DIR, '..', '..', '_shared', 'ui');
+    if (shared.serveStaticFile({ root: sharedDir, pathname: '/' + sub, req, res })) return;
+    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('not found');
+    return;
+  }
   if (!shared.serveStaticFile({ root: WEB_DIR, pathname, req, res })) {
     res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('not found');
   }

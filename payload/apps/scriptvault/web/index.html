@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>脚本库 · ScriptVault</title>
+<link rel="stylesheet" href="/shared/theme.css?v=20261205" />
+<style>
+  /* 页面自身的结构与排版；颜色一律取自统一令牌 */
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font: 14px/1.55 "Microsoft YaHei UI", "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------------- 顶栏 ---------------- */
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 14px 24px;
+    background: rgba(255, 255, 255, .88);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .mark {
+    width: 38px; height: 38px; border-radius: 10px; flex: none;
+    display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--accent), #5b9cf0);
+    color: #fff; font: 600 14px/1 "Segoe UI", sans-serif; letter-spacing: .5px;
+    box-shadow: 0 6px 16px -10px rgba(59, 125, 216, .9);
+  }
+  .brand h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .2px; }
+  .brand p { margin: 1px 0 0; font-size: 11.5px; color: var(--text-faint); }
+
+  .spacer { flex: 1; }
+
+  /* 统计胶囊 */
+  .stats { display: flex; gap: 6px; }
+  .stat {
+    min-width: 62px; padding: 5px 10px; border-radius: 9px;
+    background: var(--panel-2); border: 1px solid var(--line);
+    text-align: center;
+  }
+  .stat b {
+    display: block; font-size: 15px; font-weight: 600; line-height: 1.2;
+    font-variant-numeric: tabular-nums; color: var(--text);
+  }
+  .stat span { font-size: 10.5px; color: var(--text-faint); }
+
+  /* 搜索 */
+  .search { position: relative; display: flex; align-items: center; }
+  .search svg {
+    position: absolute; left: 10px; width: 14px; height: 14px;
+    color: var(--text-faint); pointer-events: none;
+  }
+  .search input {
+    width: 240px; padding: 8px 10px 8px 30px;
+    border: 1px solid var(--line-strong); border-radius: 9px;
+    background: #fff; color: var(--text); font: inherit; font-size: 13px;
+  }
+  .search input::placeholder { color: var(--text-faint); }
+  .search input:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  button {
+    font: inherit; font-size: 13px; cursor: pointer;
+    border-radius: 9px; padding: 8px 13px;
+    border: 1px solid var(--line-strong);
+    background: #fff; color: var(--text-dim);
+  }
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button.primary { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  button:disabled { opacity: .55; cursor: default; }
+
+  /* ---------------- 主体布局 ---------------- */
+  main {
+    display: grid; grid-template-columns: 218px minmax(0, 1fr);
+    gap: 22px; align-items: start;
+    max-width: 1420px; margin: 0 auto; padding: 20px 24px 64px;
+  }
+
+  aside { position: sticky; top: 86px; }
+
+  .side-title {
+    margin: 0 0 8px; padding: 0 8px;
+    font-size: 11px; font-weight: 600; letter-spacing: .8px;
+    text-transform: uppercase; color: var(--text-faint);
+  }
+
+  nav.cats { display: flex; flex-direction: column; gap: 2px; }
+  .cat {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px; border-radius: 8px;
+    color: var(--text-dim); font-size: 13px; cursor: pointer;
+    border: 1px solid transparent;
+  }
+  .cat:hover { background: var(--panel-2); color: var(--text); }
+  .cat.on {
+    background: var(--accent-soft); border-color: var(--accent-line);
+    color: var(--accent); font-weight: 600;
+  }
+  .cat .n {
+    margin-left: auto; font-size: 11px; color: var(--text-faint);
+    font-variant-numeric: tabular-nums;
+  }
+  .cat.on .n { color: var(--accent); }
+
+  .side-note {
+    margin: 14px 8px 0; padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 11.5px; line-height: 1.7; color: var(--text-faint);
+  }
+  .side-note code { font-size: 11px; }
+
+  /* ---------------- 工具条 ---------------- */
+  .toolbar {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px; padding: 0 2px;
+  }
+  .toolbar .count { font-size: 12.5px; color: var(--text-faint); }
+  .toolbar .count b { color: var(--text-dim); font-weight: 600; }
+
+  .seg { display: flex; margin-left: auto; border: 1px solid var(--line-strong); border-radius: 9px; overflow: hidden; }
+  .seg button {
+    border: 0; border-radius: 0; padding: 6px 11px;
+    background: #fff; color: var(--text-faint); font-size: 12px;
+  }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+  /* ---------------- 卡片 ---------------- */
+  .grid {
+    display: grid; gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(318px, 1fr));
+  }
+
+  .card {
+    position: relative;
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 14px 15px 12px;
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .card:hover {
+    border-color: var(--accent-line);
+    box-shadow: 0 1px 2px rgba(27,36,48,.04), 0 12px 28px -20px rgba(59,125,216,.55);
+  }
+  .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .card-head { display: flex; align-items: center; gap: 7px; }
+  .kind {
+    font-size: 10.5px; font-weight: 600; letter-spacing: .3px;
+    padding: 2px 7px; border-radius: 999px; border: 1px solid;
+  }
+  .kind.lib   { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+  .kind.tools { color: #0f7f72; border-color: #bfe6df; background: #eefaf7; }
+  .kind.py    { color: #9a6a12; border-color: #f0e0bf; background: #fdf8ec; }
+  .kind.tests { color: var(--text-faint); border-color: var(--line); background: var(--panel-2); }
+
+  .cat-tag { font-size: 11px; color: var(--text-faint); }
+  .reuse {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10.5px; color: var(--ok);
+  }
+  .reuse i { width: 5px; height: 5px; border-radius: 50%; background: var(--ok); }
+
+  .card h3 {
+    margin: 0; font-size: 13.5px; font-weight: 600; letter-spacing: .1px;
+    font-family: Consolas, "Cascadia Mono", ui-monospace, monospace;
+    color: var(--text);
+  }
+  .card p {
+    margin: 0; font-size: 12px; line-height: 1.6; color: var(--text-dim);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; min-height: 38px;
+  }
+  .card p.none { color: var(--text-faint); font-style: italic; }
+
+  .card-foot {
+    display: flex; align-items: center; gap: 8px;
+    padding-top: 8px; border-top: 1px solid var(--border-soft);
+    font-size: 11px; color: var(--text-faint);
+  }
+  .card-foot .path {
+    font-family: Consolas, "Cascadia Mono", ui-monospace, monospace;
+    font-size: 10.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .card-foot .sep { color: var(--line-strong); }
+  .card-foot .right { margin-left: auto; white-space: nowrap; }
+
+  /* ---------------- 空态 / 加载 ---------------- */
+  .empty {
+    grid-column: 1 / -1;
+    padding: 64px 20px; text-align: center;
+    color: var(--text-faint); font-size: 13px;
+    border: 1px dashed var(--line-strong); border-radius: var(--radius);
+    background: rgba(255,255,255,.6);
+  }
+  .empty b { display: block; margin-bottom: 6px; color: var(--text-dim); font-size: 14px; }
+
+  .skeleton { height: 132px; border-radius: var(--radius); background: linear-gradient(90deg, #f2f5f9, #f8fafd, #f2f5f9); border: 1px solid var(--line); }
+
+  /* ---------------- 抽屉 ---------------- */
+  .drawer-mask {
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(23, 32, 45, .28);
+    opacity: 0; visibility: hidden; transition: opacity .15s ease, visibility .15s ease;
+  }
+  .drawer-mask.on { opacity: 1; visibility: visible; }
+
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 41;
+    width: min(680px, 92vw);
+    display: flex; flex-direction: column;
+    background: var(--panel); border-left: 1px solid var(--line);
+    box-shadow: -24px 0 48px -32px rgba(27, 36, 48, .5);
+    transform: translateX(100%); transition: transform .18s cubic-bezier(.4,0,.2,1);
+  }
+  .drawer.on { transform: none; }
+
+  .drawer-head {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 16px 18px; border-bottom: 1px solid var(--line);
+  }
+  .drawer-head h2 {
+    margin: 0; font-size: 15px; font-weight: 600;
+    font-family: Consolas, "Cascadia Mono", ui-monospace, monospace;
+  }
+  .drawer-head .sub { margin: 3px 0 0; font-size: 11.5px; color: var(--text-faint); }
+  .drawer-head .actions { margin-left: auto; display: flex; gap: 6px; }
+  .icon-btn {
+    width: 30px; height: 30px; padding: 0; border-radius: 8px;
+    display: grid; place-items: center; color: var(--text-dim);
+  }
+
+  .drawer-body { flex: 1; overflow: auto; padding: 16px 18px 28px; }
+
+  .usage {
+    margin: 0 0 14px; padding: 10px 12px;
+    background: var(--accent-soft); border: 1px solid var(--accent-line);
+    border-radius: 9px;
+    font: 12px/1.65 Consolas, "Cascadia Mono", ui-monospace, monospace;
+    color: #2b62ad; white-space: pre-wrap; word-break: break-word;
+  }
+  .usage.none { background: var(--panel-2); border-color: var(--line); color: var(--text-faint); font-family: inherit; }
+
+  .code-wrap {
+    border: 1px solid var(--line); border-radius: 9px; overflow: hidden;
+    background: #fbfcfe;
+  }
+  .code { margin: 0; padding: 0; overflow: auto; max-height: none; }
+  .code .row { display: flex; }
+  .code .row:hover { background: var(--accent-soft); }
+  .code .row i {
+    flex: none; width: 46px; padding: 0 10px 0 0; text-align: right;
+    color: var(--text-faint); font-style: normal; user-select: none;
+    background: #f5f8fc; border-right: 1px solid var(--line);
+  }
+  .code .row b {
+    flex: 1; padding: 0 12px; font-weight: 400; white-space: pre;
+    color: #33404f;
+  }
+  .code, .code .row i, .code .row b {
+    font: 12px/1.62 Consolas, "Cascadia Mono", ui-monospace, monospace;
+  }
+  .code .row i, .code .row b { padding-top: 1px; padding-bottom: 1px; }
+
+  /* 提示条 */
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; z-index: 60;
+    transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+    padding: 8px 16px; border-radius: 999px;
+    background: var(--text); color: #fff; font-size: 12.5px;
+    transition: opacity .16s ease, transform .16s ease;
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+    aside { position: static; }
+    nav.cats { flex-direction: row; flex-wrap: wrap; }
+    .side-note { display: none; }
+    .search input { width: 170px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="mark">SV</span>
+    <div>
+      <h1>脚本库</h1>
+      <p>可复用模块 · 命令行工具 · Python · 回归测试</p>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="stats">
+    <div class="stat"><b id="s-total">—</b><span>脚本</span></div>
+    <div class="stat"><b id="s-reuse">—</b><span>可复用</span></div>
+    <div class="stat"><b id="s-doc">—</b><span>有说明</span></div>
+  </div>
+
+  <label class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.2-3.2"></path>
+    </svg>
+    <input id="q" type="search" placeholder="搜索名称 / 用途 / 路径" autocomplete="off" spellcheck="false" />
+  </label>
+
+  <button id="reindex" class="primary" title="重新扫描目录并写入 index.json">重新索引</button>
+</header>
+
+<main>
+  <aside>
+    <p class="side-title">分类</p>
+    <nav class="cats" id="cats"></nav>
+    <p class="side-note">
+      索引来源：<code>lib/ tools/ py/ tests/</code> 的头部注释。<br />
+      新增脚本后点「重新索引」。
+    </p>
+  </aside>
+
+  <section>
+    <div class="toolbar">
+      <span class="count" id="count">读取中…</span>
+      <div class="seg" id="sort">
+        <button data-sort="name" class="on">名称</button>
+        <button data-sort="date">日期</button>
+        <button data-sort="size">大小</button>
+      </div>
+    </div>
+    <div class="grid" id="list"></div>
+  </section>
+</main>
+
+<div class="drawer-mask" id="mask"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div style="min-width:0">
+      <h2 id="d-name">—</h2>
+      <p class="sub" id="d-sub">—</p>
+    </div>
+    <div class="actions">
+      <button class="icon-btn" id="d-copy" title="复制源码">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <rect x="9" y="9" width="12" height="12" rx="2"></rect>
+          <path d="M5 15V5a2 2 0 0 1 2-2h8"></path>
+        </svg>
+      </button>
+      <button class="icon-btn" id="d-close" title="关闭 (Esc)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="drawer-body">
+    <pre class="usage" id="d-usage"></pre>
+    <div class="code-wrap">
+      <pre class="code" id="d-code"></pre>
+    </div>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+const state = { data: null, q: '', cat: 'all', sort: 'name', path: '' };
+const $ = (id) => document.getElementById(id);
+
+const toast = (msg) => {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('on'), 1800);
+};
+
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
+
+const fmtBytes = (n) => {
+  if (!n && n !== 0) return '—';
+  if (n < 1024) return n + ' B';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1024 / 1024).toFixed(2) + ' MB';
+};
+
+/* ---------------- 数据 ---------------- */
+
+async function loadIndex() {
+  const list = $('list');
+  list.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+  try {
+    const res = await fetch('/api/index', { cache: 'no-store' });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || '读取失败');
+    state.data = data;
+    renderStats();
+    renderCats();
+    render();
+  } catch (err) {
+    list.innerHTML = '<div class="empty"><b>索引读取失败</b>' + esc(err.message) + '</div>';
+    $('count').textContent = '读取失败';
+  }
+}
+
+function renderStats() {
+  const s = state.data.summary;
+  $('s-total').textContent = s.total;
+  $('s-reuse').textContent = s.reusable != null ? s.reusable : s.modules;
+  $('s-doc').textContent = s.documented + '/' + s.total;
+}
+
+function renderCats() {
+  const cats = [{ id: 'all', label: '全部脚本', count: state.data.summary.total }, ...state.data.categories];
+  $('cats').innerHTML = cats.map((c) => (
+    '<div class="cat' + (state.cat === c.id ? ' on' : '') + '" data-cat="' + esc(c.id) + '">' +
+      '<span>' + esc(c.label) + '</span><span class="n">' + c.count + '</span>' +
+    '</div>'
+  )).join('');
+}
+
+function visible() {
+  if (!state.data) return [];
+  const q = state.q.trim().toLowerCase();
+  let rows = state.data.entries.filter((e) => {
+    if (state.cat !== 'all' && e.category !== state.cat) return false;
+    if (!q) return true;
+    return [e.name, e.purpose, e.path, e.categoryLabel, e.usage, e.input]
+      .join(' ').toLowerCase().includes(q);
+  });
+  const by = {
+    name: (a, b) => a.name.localeCompare(b.name),
+    date: (a, b) => String(b.mtime).localeCompare(String(a.mtime)) || a.name.localeCompare(b.name),
+    size: (a, b) => b.bytes - a.bytes
+  }[state.sort];
+  return rows.sort(by);
+}
+
+function render() {
+  const rows = visible();
+  const total = state.data ? state.data.summary.total : 0;
+  $('count').innerHTML = '显示 <b>' + rows.length + '</b> / ' + total + ' 个脚本';
+
+  const list = $('list');
+  if (!rows.length) {
+    list.innerHTML = '<div class="empty"><b>没有匹配的脚本</b>' +
+      (state.q ? '换个关键词，或清空搜索框。' : '当前分类下还没有脚本。') + '</div>';
+    return;
+  }
+
+  list.innerHTML = rows.map((e) => (
+    '<article class="card" tabindex="0" data-path="' + esc(e.path) + '" data-name="' + esc(e.name) + '">' +
+      '<div class="card-head">' +
+        '<span class="kind ' + esc(e.kind) + '">' + esc({ lib: '模块', tools: '工具', py: 'Python', tests: '测试' }[e.kind] || e.kind) + '</span>' +
+        '<span class="cat-tag">' + esc(e.categoryLabel) + '</span>' +
+        (e.reuse ? '<span class="reuse"><i></i>可复用</span>' : '') +
+      '</div>' +
+      '<h3>' + esc(e.name) + '</h3>' +
+      '<p class="' + (e.purpose ? '' : 'none') + '">' + esc(e.purpose || '暂无说明') + '</p>' +
+      '<div class="card-foot">' +
+        '<span class="path" title="' + esc(e.path) + '">' + esc(e.path) + '</span>' +
+        '<span class="sep">·</span>' +
+        '<span class="right">' + e.lines + ' 行 · ' + fmtBytes(e.bytes) + ' · ' + esc(e.mtime) + '</span>' +
+      '</div>' +
+    '</article>'
+  )).join('');
+}
+
+/* ---------------- 抽屉 ---------------- */
+
+async function openDrawer(path, name) {
+  state.path = path;
+  const entry = (state.data ? state.data.entries : []).find((e) => e.path === path);
+  $('d-name').textContent = name || entry && entry.name || path;
+  $('d-sub').textContent = entry
+    ? entry.path + ' · ' + fmtBytes(entry.bytes) + ' · ' + entry.lines + ' 行 · ' + entry.mtime
+    : path;
+
+  const usage = $('d-usage');
+  if (entry && entry.usage) {
+    usage.className = 'usage';
+    usage.textContent = entry.usage + (entry.input ? '\n参数：' + entry.input : '');
+  } else if (entry) {
+    usage.className = 'usage none';
+    usage.textContent = '头部注释里没有 @usage 示例。' + (entry.input ? '参数：' + entry.input : '');
+  } else {
+    usage.className = 'usage none';
+    usage.textContent = '';
+  }
+
+  $('d-code').innerHTML = '<div class="row"><i></i><b>读取中…</b></div>';
+  $('mask').classList.add('on');
+  $('drawer').classList.add('on');
+  $('drawer').setAttribute('aria-hidden', 'false');
+
+  try {
+    const res = await fetch('/api/file?path=' + encodeURIComponent(path), { cache: 'no-store' });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || '读取失败');
+    $('d-code').innerHTML = data.text.split('\n').map((line, i) => (
+      '<div class="row"><i>' + (i + 1) + '</i><b>' + (line ? esc(line) : '&nbsp;') + '</b></div>'
+    )).join('');
+    $('d-code')._raw = data.text;
+  } catch (err) {
+    $('d-code').innerHTML = '<div class="row"><i></i><b>' + esc(err.message) + '</b></div>';
+    $('d-code')._raw = '';
+  }
+}
+
+function closeDrawer() {
+  $('mask').classList.remove('on');
+  $('drawer').classList.remove('on');
+  $('drawer').setAttribute('aria-hidden', 'true');
+  state.path = '';
+}
+
+/* ---------------- 事件 ---------------- */
+
+$('cats').addEventListener('click', (ev) => {
+  const el = ev.target.closest('.cat');
+  if (!el) return;
+  state.cat = el.dataset.cat;
+  renderCats();
+  render();
+});
+
+$('sort').addEventListener('click', (ev) => {
+  const btn = ev.target.closest('button');
+  if (!btn) return;
+  state.sort = btn.dataset.sort;
+  [...$('sort').children].forEach((b) => b.classList.toggle('on', b === btn));
+  render();
+});
+
+let timer = 0;
+$('q').addEventListener('input', (ev) => {
+  clearTimeout(timer);
+  const v = ev.target.value;
+  timer = setTimeout(() => { state.q = v; render(); }, 120);
+});
+
+$('list').addEventListener('click', (ev) => {
+  const card = ev.target.closest('.card');
+  if (card) openDrawer(card.dataset.path, card.dataset.name);
+});
+$('list').addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Enter' && ev.key !== ' ') return;
+  const card = ev.target.closest('.card');
+  if (!card) return;
+  ev.preventDefault();
+  openDrawer(card.dataset.path, card.dataset.name);
+});
+
+$('reindex').addEventListener('click', async () => {
+  const btn = $('reindex');
+  btn.disabled = true;
+  btn.textContent = '索引中…';
+  try {
+    const res = await fetch('/api/reindex', { method: 'POST' });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || '失败');
+    toast('已重建索引：' + data.total + ' 个脚本');
+    await loadIndex();
+  } catch (err) {
+    toast('重建失败：' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '重新索引';
+  }
+});
+
+$('d-copy').addEventListener('click', async () => {
+  const raw = $('d-code')._raw || '';
+  if (!raw) return toast('没有可复制的内容');
+  try {
+    await navigator.clipboard.writeText(raw);
+    toast('已复制源码');
+  } catch {
+    toast('复制失败，请手动选择');
+  }
+});
+
+$('d-close').addEventListener('click', closeDrawer);
+$('mask').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && state.path) closeDrawer();
+  if (ev.key === '/' && document.activeElement !== $('q')) {
+    ev.preventDefault();
+    $('q').focus();
+  }
+});
+
+loadIndex();
+</script>
+</body>
+</html>

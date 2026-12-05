@@ -1,0 +1,250 @@
+/* ============================================================
+   AIWorkKit · 统一主题（浅色渐变）
+   全局唯一设计令牌来源，所有页面在自身样式之后引入本文件。
+   目标：统一色相与层级、弱化特效与动效、保证过渡自然。
+   ============================================================ */
+
+:root {
+  /* ---------- 基底 ---------- */
+  --bg: #f6f8fc;
+  --bg-soft: #eef2f8;
+  --bg-raise: #ffffff;
+  --panel: #ffffff;
+  --panel-2: #fafbfd;
+  --panel2: #fafbfd;
+
+  /* ---------- 描边 ---------- */
+  --line: #e2e8f1;
+  --line-strong: #cfd8e5;
+  --border: #e2e8f1;
+  --border-soft: #edf1f7;
+
+  /* ---------- 文本 ---------- */
+  --text: #1b2430;
+  --text-dim: #566578;
+  --text-faint: #8b97a7;
+  --muted: #566578;
+  --dim: #566578;
+  --faint: #8b97a7;
+  --ink: #1b2430;
+  --ink-soft: #566578;
+  --ink-faint: #8b97a7;
+
+  /* ---------- 主色：统一为一支静谧蓝 ---------- */
+  --accent: #3b7dd8;
+  --accent-hover: #2f6cc0;
+  --accent-soft: #eaf1fb;
+  --accent-line: #c6daf4;
+  --accent-dim: #eaf1fb;
+
+  /* ---------- 辅助色 ---------- */
+  --mint: #12a08f;
+  --jade: #12a08f;
+  --ice: #12a08f;
+  --blue: #3b7dd8;
+  --violet: #7b6bd4;
+  --purple: #7b6bd4;
+  --amber: #c8891b;
+  --rose: #d0524a;
+
+  /* ---------- 状态色 ---------- */
+  --ok: #2f9e6e;
+  --warn: #c8891b;
+  --err: #d0524a;
+  --danger: #d0524a;
+  --bad: #d0524a;
+
+  /* ---------- 圆角 / 阴影 / 字体 ---------- */
+  --radius: 10px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgba(27, 36, 48, .04), 0 8px 24px -18px rgba(27, 36, 48, .28);
+  --shadow-soft: 0 1px 2px rgba(27, 36, 48, .04);
+
+  --sans: "Inter", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Microsoft YaHei", monospace;
+  --serif: "Songti SC", "Noto Serif SC", SimSun, serif;
+}
+
+/* ---------- 全局基底：一层极淡的浅色渐变 ---------- */
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background:
+    radial-gradient(1000px 560px at 8% -12%, rgba(59, 125, 216, .07), transparent 62%),
+    radial-gradient(880px 500px at 96% -8%, rgba(18, 160, 143, .06), transparent 60%),
+    linear-gradient(180deg, #f8fafd 0%, #eff3f9 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* ---------- 统一滚动条 ---------- */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover { background: #b7c3d4; background-clip: content-box; }
+
+/* ---------- 弱化特效与动效 ----------
+   统一过渡时长与缓动，让所有页面手感一致；
+   只停用装饰性循环动效，保留进度指示这类功能性动画。 */
+
+*, *::before, *::after {
+  transition-duration: .15s !important;
+  transition-timing-function: cubic-bezier(.4, 0, .2, 1) !important;
+}
+
+* {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 装饰性循环动效：脉冲光晕、漂浮、噪点、渐变流光，一律停用 */
+.eco-dot::after,
+.flake::after,
+.grain,
+.noise,
+.glow,
+.brand-text h1 span,
+.logo::after {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- 通用顶栏 ---------- */
+
+header.topbar,
+header.top,
+.app > header:not(.panel-head) {
+  background: rgba(255, 255, 255, .82);
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+}
+
+/* ---------- 通用控件 ---------- */
+
+input[type="search"],
+input[type="text"],
+input[type="number"],
+select,
+textarea {
+  background: #fff;
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  outline: none;
+}
+
+input[type="search"]:focus,
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(59, 125, 216, .12);
+}
+
+button {
+  background: #fff;
+  color: var(--text);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font: inherit;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+}
+
+button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+button.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: #fff;
+}
+
+button.ghost {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ---------- 通用卡片 ---------- */
+
+.card, .panel, .kpi {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+}
+
+code, kbd, pre, samp {
+  font-family: var(--mono);
+}
+
+code {
+  background: var(--accent-soft);
+  color: #2b62ad;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+/* ---------- 统一状态徽章色 ---------- */
+
+.badge.error, .tag.error { color: var(--err); border-color: #f0cdca; background: #fdf2f1; }
+.badge.hang, .tag.hang { color: var(--warn); border-color: #f0e0bf; background: #fdf8ec; }
+.badge.blocked, .tag.blocked { color: var(--purple); border-color: #ded8f5; background: #f4f2fd; }
+.badge.tool-fail, .tag.tool-fail { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+.badge.patch-fail, .tag.patch-fail { color: #a3711c; border-color: #f0dcb8; background: #fdf6e9; }
+.badge.other, .tag.other { color: var(--text-dim); border-color: var(--line); background: var(--panel-2); }
+.badge.resolved, .tag.resolved { color: var(--ok); border-color: #cfe8db; background: #f1faf5; }
+.badge.unresolved, .tag.unresolved { color: var(--warn); border-color: #f0e0bf; background: #fdf8ec; }
+
+/* ---------- 统一 toast ---------- */
+
+.toast {
+  background: #fff !important;
+  border: 1px solid var(--line) !important;
+  border-left: 3px solid var(--accent) !important;
+  color: var(--text) !important;
+  box-shadow: var(--shadow) !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+/* ---------- 选中文本 ---------- */
+
+::selection {
+  background: rgba(59, 125, 216, .18);
+  color: var(--text);
+}

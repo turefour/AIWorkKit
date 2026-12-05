@@ -46,6 +46,14 @@ const EMBEDS = {
     url: 'http://127.0.0.1:57911/',
     desc: '任务中遇到的报错、卡死、被系统拦截事件，连同根因与正确做法一起留档；下次遇到同类问题先在这里检索，不要从头试错。',
     hint: 'node apps/errvault/server.mjs --port 57911'
+  },
+  __scriptvault__: {
+    app: 'scriptvault',
+    name: '脚本库 · scriptvault',
+    sub: '可复用模块 · 工具 · Python · 测试',
+    url: 'http://127.0.0.1:57913/',
+    desc: '目录下每个脚本的头部元数据（名称 / 分类 / 用途 / 用法 / 是否可复用）汇总成一页，支持搜索、按分类筛选与源码预览；新脚本落盘后点「重新索引」即可收录。',
+    hint: 'node apps/scriptvault/server.mjs --port 57913'
   }
 };
 

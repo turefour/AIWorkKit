@@ -8,9 +8,10 @@
     "eco": 57821,
     "tuner": 57822,
     "errvault": 57911,
-    "memcore": 57912
+    "memcore": 57912,
+    "scriptvault": 57913
   },
-  "apps": ["codevault", "eco", "tuner", "errvault", "memcore"],
+  "apps": ["codevault", "eco", "tuner", "errvault", "memcore", "scriptvault"],
   "paths": {
     "workspace": "%USERPROFILE%\\AIWorkKit",
     "codeRoots": ["%USERPROFILE%\\AIWorkKit", "%USERPROFILE%\\Desktop"],

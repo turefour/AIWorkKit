@@ -36,7 +36,8 @@ const APP_PORTS = {
   tuner: (cfg) => cfg.ports.tuner,
   errvault: (cfg) => cfg.ports.errvault,
   // 与 launch.mjs 用同一个兜底端口
-  memcore: (cfg) => Number(cfg.ports.memcore) || 57912
+  memcore: (cfg) => Number(cfg.ports.memcore) || 57912,
+  scriptvault: (cfg) => Number(cfg.ports.scriptvault) || 57913
 };
 
 const FORCE = process.argv.includes('--force');

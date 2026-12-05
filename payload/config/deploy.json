@@ -7,14 +7,16 @@
     "eco": 57821,
     "tuner": 57822,
     "errvault": 57911,
-    "memcore": 57912
+    "memcore": 57912,
+    "scriptvault": 57913
   },
   "apps": [
     "codevault",
     "eco",
     "tuner",
     "errvault",
-    "memcore"
+    "memcore",
+    "scriptvault"
   ],
   "paths": {
     "workspace": "E:\\AIWorkKit\\workspace",

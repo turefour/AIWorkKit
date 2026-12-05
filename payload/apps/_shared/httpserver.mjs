@@ -207,6 +207,20 @@ export function createApp(options = {}) {
   }
 
   function serveStatic(req, res, pathname) {
+    /* 统一主题：/shared/theme.css → apps/_shared/ui/theme.css
+       各应用的静态根位置不同（有的是 apps/<app>，有的是 apps/<app>/web），
+       两个候选都试一遍，服务端零配置即可共享同一份设计令牌。 */
+    if (pathname === '/shared' || pathname.startsWith('/shared/')) {
+      const sub = pathname.slice('/shared'.length).replace(/^\/+/, '') || 'theme.css';
+      const bases = [
+        path.join(root, '..', '_shared', 'ui'),
+        path.join(root, '..', '..', '_shared', 'ui')
+      ];
+      for (const base of bases) {
+        if (serveStaticFile({ root: base, pathname: '/' + sub, req, res, mime })) return true;
+      }
+      return false;
+    }
     return serveStaticFile({ root, pathname, req, res, mime });
   }
 

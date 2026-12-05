@@ -13,42 +13,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from './lib/cli.mjs';
 import { writeJson, readJson, fmtBytes } from './lib/fsx.mjs';
+import { parseMeta, CATEGORY_LABELS, SCAN_DIRS } from './lib/meta.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const INDEX_FILE = path.join(HERE, 'index.json');
-const SCAN_DIRS = ['lib', 'tools', 'py', 'tests'];
 
-export const CATEGORY_LABELS = {
-  core: '核心模块',
-  browser: '浏览器 / CDP',
-  cad: '制图 / DXF',
-  doc: '文档 / PDF / 表格',
-  data: '数据处理',
-  system: '系统 / 进程',
-  web: '抓取 / 接口',
-  test: '回归测试',
-  scaffold: '脚手架 / 索引'
-};
+/* Re-exported for callers that imported these from build-index.mjs directly. */
+export { parseMeta, CATEGORY_LABELS };
 
-/** Read @name/@category/@purpose/@input/@usage/@reuse out of a file header. */
-export function parseMeta(text, fallbackName) {
-  const head = text.slice(0, 2600);
-  const block = /\/\*\*([\s\S]*?)\*\//.exec(head);
-  const docstring = /"""([\s\S]*?)"""/.exec(head);
-  const body = (block && block[1]) || (docstring && docstring[1]) || '';
-  const get = (key) => {
-    const match = new RegExp('@' + key + '\\s+([^\\n*]+)').exec(body);
-    return match ? match[1].trim() : '';
-  };
-  return {
-    name: get('name') || fallbackName,
-    category: get('category') || 'system',
-    purpose: get('purpose') || '',
-    input: get('input') || '',
-    usage: get('usage') || '',
-    reuse: (get('reuse') || '').toLowerCase() === 'yes'
-  };
-}
 
 function describe(file, kind) {
   let stat;

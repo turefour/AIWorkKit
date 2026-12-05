@@ -2,12 +2,12 @@
 
 :root {
   --bg: #060a12;
-  --panel: rgba(16, 24, 38, 0.82);
-  --panel-2: rgba(22, 32, 50, 0.6);
+  --panel: #ffffff;
+  --panel-2: #fafbfd;
   --line: rgba(120, 165, 220, 0.14);
   --line-strong: rgba(120, 165, 220, 0.3);
   --text: #e7eefc;
-  --muted: #8496b3;
+  --muted: #566578;
   --ice: #38e0ee;
   --blue: #6aa8ff;
   --violet: #a98bfa;
@@ -26,7 +26,7 @@ body {
   background:
     radial-gradient(1100px 600px at 8% -12%, rgba(56, 224, 238, 0.1), transparent 62%),
     radial-gradient(900px 520px at 95% -6%, rgba(169, 139, 250, 0.09), transparent 60%),
-    linear-gradient(180deg, #070b13 0%, #050810 100%);
+    linear-gradient(180deg, #f6f8fc 0%, #eff3f9 100%);
   color: var(--text);
   font: 13px/1.55 "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -70,7 +70,7 @@ body {
   position: absolute;
   inset: 7px;
   border-radius: 4px;
-  border: 1.5px solid rgba(6, 12, 20, 0.75);
+  border: 1.5px solid #c6d5e6;
   border-bottom-color: transparent;
   border-right-color: transparent;
   transform: rotate(45deg);
@@ -93,7 +93,7 @@ body {
   border-radius: 999px;
   border: 1px solid var(--line-strong);
   color: var(--muted);
-  background: rgba(18, 27, 42, 0.7);
+  background: #ffffff;
   font-family: var(--mono);
   white-space: nowrap;
 }
@@ -102,7 +102,7 @@ body {
 .pill.off { color: var(--rose); border-color: rgba(255, 107, 129, 0.32); background: rgba(255, 107, 129, 0.08); }
 
 button.ghost {
-  background: rgba(20, 30, 46, 0.7);
+  background: #ffffff;
   color: var(--muted);
   border: 1px solid var(--line);
   border-radius: 9px;
@@ -112,7 +112,7 @@ button.ghost {
   transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
 
-button.ghost:hover { color: var(--text); border-color: var(--line-strong); background: rgba(28, 40, 60, 0.8); }
+button.ghost:hover { color: var(--text); border-color: var(--line-strong); background: #eef2f8; }
 
 /* ---------------- layout ---------------- */
 
@@ -129,7 +129,7 @@ button.ghost:hover { color: var(--text); border-color: var(--line-strong); backg
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.95);
+  box-shadow: 0 18px 40px -28px rgba(27, 36, 48, 0.08);
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -161,7 +161,7 @@ button.ghost:hover { color: var(--text); border-color: var(--line-strong); backg
   font-weight: 600;
   letter-spacing: 0.6px;
   text-transform: uppercase;
-  color: #a9bad6;
+  color: #566578;
 }
 
 .hint { font-size: 11px; color: var(--muted); font-family: var(--mono); }
@@ -229,13 +229,13 @@ button.ghost:hover { color: var(--text); border-color: var(--line-strong); backg
   padding: 9px 12px;
   border-radius: 11px;
   border: 1px solid var(--line);
-  background: rgba(21, 31, 48, 0.72);
+  background: #ffffff;
   color: var(--text);
   cursor: pointer;
   transition: transform 0.12s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
 }
 
-.act:hover:not(:disabled) { border-color: var(--line-strong); background: rgba(30, 43, 65, 0.9); transform: translateY(-1px); }
+.act:hover:not(:disabled) { border-color: var(--line-strong); background: #eaf1fb; transform: translateY(-1px); }
 .act:active:not(:disabled) { transform: translateY(0); }
 .act:disabled { opacity: 0.45; cursor: progress; }
 
@@ -270,7 +270,7 @@ button.ghost:hover { color: var(--text); border-color: var(--line-strong); backg
   width: 34px;
   height: 18px;
   border-radius: 999px;
-  background: rgba(120, 140, 170, 0.28);
+  background: rgba(27, 36, 48, 0.14);
   border: 1px solid var(--line);
   position: relative;
   transition: background 0.18s, border-color 0.18s;
@@ -284,12 +284,12 @@ button.ghost:hover { color: var(--text); border-color: var(--line-strong); backg
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #cfd9e8;
+  background: #dde4ee;
   transition: transform 0.18s, background 0.18s;
 }
 
 .switch input:checked + .track { background: rgba(56, 224, 238, 0.35); border-color: rgba(56, 224, 238, 0.6); }
-.switch input:checked + .track .knob { transform: translateX(16px); background: #eafcff; }
+.switch input:checked + .track .knob { transform: translateX(16px); background: #ffffff; }
 .switch-text { font-size: 11.5px; color: var(--muted); }
 
 /* ---------------- roles ---------------- */
@@ -299,10 +299,10 @@ button.ghost:hover { color: var(--text); border-color: var(--line-strong); backg
 .role { display: flex; flex-direction: column; gap: 4px; }
 
 .role-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12px; }
-.role-name { color: #cdd8e8; }
+.role-name { color: #33404f; }
 .role-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
 
-.bar { height: 5px; border-radius: 999px; background: rgba(120, 150, 190, 0.14); overflow: hidden; }
+.bar { height: 5px; border-radius: 999px; background: rgba(27, 36, 48, 0.08); overflow: hidden; }
 .bar i { display: block; height: 100%; border-radius: 999px; transition: width 0.4s ease; }
 
 /* ---------------- table ---------------- */
@@ -315,7 +315,7 @@ thead th {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: rgba(11, 17, 27, 0.96);
+  background: #ffffff;
   backdrop-filter: blur(6px);
   text-align: left;
   font-weight: 500;
@@ -334,7 +334,7 @@ tbody td {
   border-bottom: 1px solid rgba(120, 165, 220, 0.07);
   font-family: var(--mono);
   font-size: 11.5px;
-  color: #cfdaea;
+  color: #33404f;
   white-space: nowrap;
 }
 
@@ -348,7 +348,7 @@ td.empty { text-align: center; color: var(--muted); padding: 22px 0; font-family
   border-radius: 999px;
   font-size: 10.5px;
   border: 1px solid var(--line-strong);
-  color: #b9c8dd;
+  color: #33404f;
   font-family: "Inter", "Segoe UI", sans-serif;
 }
 
@@ -385,13 +385,13 @@ td.empty { text-align: center; color: var(--muted); padding: 22px 0; font-family
   left: 50%;
   bottom: 26px;
   transform: translate(-50%, 18px);
-  background: rgba(14, 22, 34, 0.96);
+  background: #ffffff;
   border: 1px solid var(--line-strong);
   border-radius: 11px;
   padding: 9px 15px;
   font-size: 12.5px;
   color: var(--text);
-  box-shadow: 0 20px 40px -22px rgba(0, 0, 0, 1);
+  box-shadow: 0 20px 40px -22px rgba(27, 36, 48, 0.08);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s, transform 0.2s;
@@ -400,19 +400,19 @@ td.empty { text-align: center; color: var(--muted); padding: 22px 0; font-family
 }
 
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
-.toast.err { border-color: rgba(255, 107, 129, 0.55); color: #ffd6dc; }
+.toast.err { border-color: rgba(255, 107, 129, 0.55); color: #c0433c; }
 
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(4, 8, 14, 0.55);
+  background: rgba(23, 32, 45, 0.32);
   backdrop-filter: blur(2px);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
   font-size: 13px;
-  color: #d6e4f5;
+  color: #33404f;
   z-index: 30;
 }
 
@@ -430,8 +430,8 @@ td.empty { text-align: center; color: var(--muted); padding: 22px 0; font-family
 @keyframes spin { to { transform: rotate(360deg); } }
 
 ::-webkit-scrollbar { width: 9px; height: 9px; }
-::-webkit-scrollbar-thumb { background: rgba(120, 160, 210, 0.22); border-radius: 9px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(120, 160, 210, 0.38); }
+::-webkit-scrollbar-thumb { background: rgba(27, 36, 48, 0.16); border-radius: 9px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(27, 36, 48, 0.26); }
 ::-webkit-scrollbar-track { background: transparent; }
 
 @media (max-width: 1180px) {

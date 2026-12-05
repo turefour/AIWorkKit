@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generatedAt": "2026-11-13",
-  "root": "C:\\Users\\GH\\Desktop\\ScriptVault",
+  "generatedAt": "2026-12-05",
+  "root": "E:\\AIWorkKit\\payload\\apps\\scriptvault",
   "summary": {
-    "total": 20,
-    "modules": 6,
-    "tools": 8,
+    "total": 22,
+    "modules": 7,
+    "tools": 9,
     "python": 3,
     "tests": 3,
-    "documented": 20
+    "documented": 21
   },
   "categories": [
     {
@@ -34,12 +34,12 @@
     {
       "id": "scaffold",
       "label": "脚手架 / 索引",
-      "count": 3
+      "count": 4
     },
     {
       "id": "system",
       "label": "系统 / 进程",
-      "count": 6
+      "count": 7
     },
     {
       "id": "test",
@@ -78,8 +78,8 @@
       "kind": "lib",
       "file": "fsx.mjs",
       "path": "lib/fsx.mjs",
-      "bytes": 3105,
-      "mtime": "2026-11-12",
+      "bytes": 3103,
+      "mtime": "2026-11-24",
       "name": "fsx",
       "category": "core",
       "purpose": "File helpers repeated across scripts: atomic JSON, safe walk, path guards.",
@@ -92,7 +92,7 @@
       "file": "httpserver.mjs",
       "path": "lib/httpserver.mjs",
       "bytes": 9872,
-      "mtime": "2026-11-12",
+      "mtime": "2026-11-24",
       "name": "httpserver",
       "category": "system",
       "purpose": "Zero-dependency HTTP layer distilled from the three local dashboards: routes, JSON, static, CSRF guard, SSE.",
@@ -115,10 +115,23 @@
     },
     {
       "kind": "lib",
+      "file": "meta.mjs",
+      "path": "lib/meta.mjs",
+      "bytes": 2047,
+      "mtime": "2026-12-05",
+      "name": "meta",
+      "category": "scaffold",
+      "purpose": "Shared header-metadata parser, scan directory list and category labels",
+      "input": "(module import)",
+      "usage": "import { parseMeta, CATEGORY_LABELS, SCAN_DIRS } from '../lib/meta.mjs';",
+      "reuse": true
+    },
+    {
+      "kind": "lib",
       "file": "repo.mjs",
       "path": "lib/repo.mjs",
       "bytes": 4279,
-      "mtime": "2026-11-13",
+      "mtime": "2026-11-24",
       "name": "repo",
       "category": "system",
       "purpose": "Read-only Git snapshot inspection for a list of repositories (portable git aware).",
@@ -196,7 +209,7 @@
       "file": "httpserver.test.mjs",
       "path": "tests/httpserver.test.mjs",
       "bytes": 5821,
-      "mtime": "2026-11-12",
+      "mtime": "2026-11-26",
       "name": "httpserver.test",
       "category": "test",
       "purpose": "End-to-end tests for the shared HTTP layer: routing, params, static, CSRF guard, token, 405.",
@@ -206,15 +219,28 @@
     },
     {
       "kind": "tools",
+      "file": "_gh-login.mjs",
+      "path": "tools/_gh-login.mjs",
+      "bytes": 3945,
+      "mtime": "2026-11-13",
+      "name": "_gh-login",
+      "category": "system",
+      "purpose": "",
+      "input": "",
+      "usage": "",
+      "reuse": false
+    },
+    {
+      "kind": "tools",
       "file": "adopt-project.mjs",
       "path": "tools/adopt-project.mjs",
-      "bytes": 13476,
-      "mtime": "2026-11-12",
+      "bytes": 13863,
+      "mtime": "2026-11-26",
       "name": "adopt-project",
       "category": "scaffold",
       "purpose": "Onboard a project directory in one shot: generate .gitignore, init the",
       "input": "<dir> [--name slug] [--label 显示名] [--kind 类型] [--note 说明]",
-      "usage": "node tools/adopt-project.mjs \"C:\\Users\\GH\\Desktop\\my-project\" --name my-project",
+      "usage": "node tools/adopt-project.mjs \"D:\\projects\\my-project\" --name my-project",
       "reuse": true
     },
     {
@@ -222,7 +248,7 @@
       "file": "git-report.mjs",
       "path": "tools/git-report.mjs",
       "bytes": 3498,
-      "mtime": "2026-11-13",
+      "mtime": "2026-11-24",
       "name": "git-report",
       "category": "system",
       "purpose": "Snapshot every tracked repository: last commit, branch, uncommitted count.",
@@ -235,7 +261,7 @@
       "file": "measure-cost.mjs",
       "path": "tools/measure-cost.mjs",
       "bytes": 9711,
-      "mtime": "2026-11-13",
+      "mtime": "2026-11-24",
       "name": "measure-cost",
       "category": "system",
       "purpose": "Measure whether calling a tool is cheaper than writing it from scratch:",
@@ -287,7 +313,7 @@
       "file": "shot.mjs",
       "path": "tools/shot.mjs",
       "bytes": 2862,
-      "mtime": "2026-11-12",
+      "mtime": "2026-11-24",
       "name": "shot",
       "category": "browser",
       "purpose": "Capture a local page over CDP: screenshot, console errors, node counts.",
@@ -300,7 +326,7 @@
       "file": "snippet.mjs",
       "path": "tools/snippet.mjs",
       "bytes": 7104,
-      "mtime": "2026-11-13",
+      "mtime": "2026-11-24",
       "name": "snippet",
       "category": "scaffold",
       "purpose": "按关键词检索脚本库并直接执行，替代「打开网页→翻列表→复制命令」的三步走",

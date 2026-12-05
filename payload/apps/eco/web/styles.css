@@ -1,19 +1,19 @@
 :root {
   --bg: #070a11;
   --bg-soft: #0c1119;
-  --panel: rgba(17, 23, 35, 0.86);
-  --panel-2: rgba(23, 31, 46, 0.72);
+  --panel: #ffffff;
+  --panel-2: #fafbfd;
   --line: rgba(124, 156, 210, 0.14);
   --line-strong: rgba(124, 156, 210, 0.28);
   --text: #e8eefb;
-  --muted: #8c9cb6;
+  --muted: #566578;
   --mint: #35e6c4;
   --blue: #6aa8ff;
   --violet: #a98bfa;
   --amber: #ffc357;
   --rose: #ff6b81;
   --radius: 14px;
-  --shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.9);
+  --shadow: 0 18px 40px -24px rgba(27, 36, 48, 0.08);
   --mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
 }
 
@@ -31,7 +31,7 @@ body {
   background:
     radial-gradient(1100px 620px at 12% -10%, rgba(53, 230, 196, 0.09), transparent 62%),
     radial-gradient(900px 520px at 92% 0%, rgba(169, 139, 250, 0.1), transparent 60%),
-    linear-gradient(180deg, #080c14 0%, #060910 100%);
+    linear-gradient(180deg, #f6f8fc 0%, #eff3f9 100%);
   color: var(--text);
   font: 13px/1.5 "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -129,7 +129,7 @@ body {
   padding: 4px 9px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(27, 36, 48, 0.05);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -154,10 +154,10 @@ body {
   padding: 3px 8px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(27, 36, 48, 0.05);
   font-family: var(--mono);
   font-size: 10px;
-  color: #6f8299;
+  color: #8b97a7;
   white-space: nowrap;
 }
 
@@ -165,11 +165,11 @@ body {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #4a5b72;
+  background: #c2cddd;
 }
 
 .src-chip.on {
-  color: #bfe9de;
+  color: #0d8a7a;
   border-color: rgba(53, 230, 196, 0.3);
   background: rgba(53, 230, 196, 0.07);
 }
@@ -195,7 +195,7 @@ button.ghost {
   font: inherit;
   font-size: 11.5px;
   color: var(--muted);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(27, 36, 48, 0.05);
   border: 1px solid var(--line);
   border-radius: 9px;
   padding: 5px 10px;
@@ -206,7 +206,7 @@ button.ghost {
 button.ghost:hover {
   color: var(--text);
   border-color: var(--line-strong);
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(27, 36, 48, 0.05);
 }
 
 /* ---------------- KPI strip ---------------- */
@@ -223,7 +223,7 @@ button.ghost:hover {
   padding: 10px 12px 12px;
   border-radius: var(--radius);
   border: 1px solid var(--line);
-  background: linear-gradient(160deg, rgba(24, 33, 49, 0.9), rgba(13, 18, 28, 0.86));
+  background: linear-gradient(160deg, #ffffff, #fbfcfe);
   box-shadow: var(--shadow);
 }
 
@@ -267,7 +267,7 @@ button.ghost:hover {
   margin-top: 7px;
   height: 3px;
   border-radius: 3px;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(27, 36, 48, 0.05);
   overflow: hidden;
 }
 
@@ -311,7 +311,7 @@ button.ghost:hover {
   gap: 10px;
   padding: 10px 14px;
   border-bottom: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent);
+  background: linear-gradient(180deg, rgba(27, 36, 48, 0.05), transparent);
 }
 
 .panel-head h2 {
@@ -319,7 +319,7 @@ button.ghost:hover {
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.4px;
-  color: #cfe0f6;
+  color: #25313f;
 }
 
 .panel-tools,
@@ -393,7 +393,7 @@ button.ghost:hover {
 }
 
 .job-ring .track {
-  stroke: rgba(255, 255, 255, 0.09);
+  stroke: rgba(27, 36, 48, 0.05);
   fill: none;
   stroke-width: 4;
 }
@@ -533,7 +533,7 @@ button.ghost:hover {
 .bar {
   height: 5px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(27, 36, 48, 0.05);
   overflow: hidden;
 }
 
@@ -570,7 +570,7 @@ button.ghost:hover {
 }
 
 .job-meta b {
-  color: #c3d4ec;
+  color: #33404f;
   font-weight: 500;
 }
 
@@ -594,7 +594,7 @@ button.ghost:hover {
 .job-logs div {
   font-family: var(--mono);
   font-size: 10px;
-  color: #7f93ae;
+  color: #8b97a7;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -625,8 +625,8 @@ button.ghost:hover {
 .guard {
   margin: 0 6px 8px;
   border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(27, 36, 48, 0.05);
+  background: rgba(27, 36, 48, 0.05);
   padding: 7px 9px;
   font-size: 12px;
 }
@@ -654,11 +654,11 @@ button.ghost:hover {
 }
 
 .guard.warn .guard-head b {
-  color: #f0c674;
+  color: #a3711c;
 }
 
 .guard.locked .guard-head b {
-  color: #ff9a9a;
+  color: #c0433c;
 }
 
 .guard-row {
@@ -666,7 +666,7 @@ button.ghost:hover {
   align-items: center;
   gap: 7px;
   padding: 3px 0;
-  border-top: 1px dashed rgba(255, 255, 255, 0.07);
+  border-top: 1px dashed rgba(27, 36, 48, 0.05);
 }
 
 .guard-row:first-of-type {
@@ -678,17 +678,17 @@ button.ghost:hover {
   border-radius: 999px;
   padding: 1px 7px;
   font-size: 10.5px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(27, 36, 48, 0.05);
 }
 
 .guard-status.warn {
   background: rgba(233, 176, 62, 0.24);
-  color: #f3cf8a;
+  color: #a3711c;
 }
 
 .guard-status.locked {
   background: rgba(232, 94, 94, 0.26);
-  color: #ffb0b0;
+  color: #c0433c;
 }
 
 .guard-key {
@@ -710,8 +710,8 @@ button.ghost:hover {
 
 .guard-btn {
   flex: none;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(27, 36, 48, 0.08);
+  background: rgba(27, 36, 48, 0.05);
   color: inherit;
   border-radius: 6px;
   padding: 2px 8px;
@@ -721,7 +721,7 @@ button.ghost:hover {
 }
 
 .guard-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(27, 36, 48, 0.08);
 }
 
 .guard-btn:disabled {
@@ -745,7 +745,7 @@ button.ghost:hover {
 }
 
 .proc:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(27, 36, 48, 0.05);
 }
 
 .proc.flagged {
@@ -794,7 +794,7 @@ button.ghost:hover {
 .proc-cpu {
   font-family: var(--mono);
   font-size: 10.5px;
-  color: #a9bdd8;
+  color: #566578;
   text-align: right;
 }
 
@@ -809,7 +809,7 @@ button.ghost:hover {
   grid-column: 1 / -1;
   height: 2px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(27, 36, 48, 0.05);
   overflow: hidden;
 }
 
@@ -838,7 +838,7 @@ button.ghost:hover {
 }
 
 .plugin:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(27, 36, 48, 0.05);
 }
 
 .plugin-dot {
@@ -847,7 +847,7 @@ button.ghost:hover {
   border-radius: 50%;
   margin-top: 6px;
   flex: none;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(27, 36, 48, 0.16);
 }
 
 .plugin-dot.armed {
@@ -894,8 +894,8 @@ button.ghost:hover {
   font-size: 9px;
   padding: 1px 5px;
   border-radius: 4px;
-  color: #93a8c4;
-  background: rgba(255, 255, 255, 0.05);
+  color: #566578;
+  background: rgba(27, 36, 48, 0.05);
   border: 1px solid var(--line);
 }
 
@@ -939,8 +939,8 @@ button.ghost:hover {
   font-size: 9px;
   padding: 1px 5px;
   border-radius: 4px;
-  color: #9db0cb;
-  background: rgba(255, 255, 255, 0.05);
+  color: #566578;
+  background: rgba(27, 36, 48, 0.05);
   border: 1px solid var(--line);
   white-space: nowrap;
   max-width: 132px;
@@ -949,11 +949,11 @@ button.ghost:hover {
 }
 
 .tag-proj.dim {
-  color: #5d6f88;
+  color: #8b97a7;
 }
 
 .tag-proj.soft {
-  color: #9fb2c9;
+  color: #566578;
   border-style: dashed;
 }
 
@@ -1007,7 +1007,7 @@ button.ghost:hover {
   align-items: center;
   gap: 6px;
   font-size: 10.5px;
-  color: #cfe0f6;
+  color: #25313f;
 }
 
 .ap-head b {
@@ -1034,7 +1034,7 @@ button.ghost:hover {
   padding: 2px 6px;
   border-radius: 5px;
   border: 1px solid var(--line);
-  background: rgba(0, 0, 0, 0.28);
+  background: rgba(27, 36, 48, 0.08);
   color: var(--text);
   outline: none;
 }
@@ -1049,14 +1049,14 @@ button.ghost:hover {
   padding: 3px 8px;
   border-radius: 6px;
   border: 1px solid var(--line-strong);
-  background: rgba(255, 255, 255, 0.05);
-  color: #c3d4ec;
+  background: rgba(27, 36, 48, 0.05);
+  color: #33404f;
   cursor: pointer;
   transition: 0.15s ease;
 }
 
 .ap-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(27, 36, 48, 0.08);
 }
 
 .ap-btn.primary {
@@ -1107,7 +1107,7 @@ button.ghost:hover {
   gap: 8px;
   padding: 2px 4px;
   border-radius: 5px;
-  color: #b9c8dc;
+  color: #33404f;
 }
 
 /* event lifecycle badge: start / done / error / info */
@@ -1136,12 +1136,12 @@ button.ghost:hover {
 
 .log-row .tgt {
   margin-left: 6px;
-  color: #6f8299;
+  color: #8b97a7;
   font-size: 10px;
 }
 
 .log-row .dur {
-  color: #5d6f88;
+  color: #8b97a7;
   font-size: 10px;
   text-align: right;
 }
@@ -1159,11 +1159,11 @@ button.ghost:hover {
 }
 
 .log-row:hover {
-  background: rgba(255, 255, 255, 0.035);
+  background: rgba(27, 36, 48, 0.05);
 }
 
 .log-row .seq {
-  color: #5d6f88;
+  color: #8b97a7;
   text-align: right;
 }
 
@@ -1221,7 +1221,7 @@ button.ghost:hover {
   font: inherit;
   font-size: 11px;
   color: var(--muted);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(27, 36, 48, 0.05);
   border: 1px solid var(--line);
   border-radius: 7px;
   padding: 3px 6px;

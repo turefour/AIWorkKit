@@ -1,1138 +1,1228 @@
 {
-    "$comment":  "接口目录：设置页按这份清单渲染卡片，「查看格式」直接展示 request/response。改接口时只改这里。",
-    "version":  1,
-    "groups":  [
-                   {
-                       "id":  "eco",
-                       "title":  "降耗模块 · Eco",
-                       "port":  "eco",
-                       "desc":  "接收各 AI 平台上报的任务/工具事件，统计进度与资源占用，并按阈值自动降耗。",
-                       "endpoints":  [
-                                         {
-                                             "id":  "eco.ingest",
-                                             "name":  "通用接入（推荐）",
-                                             "method":  "POST",
-                                             "path":  "/api/ingest",
-                                             "desc":  "平台无关的标准入口：校验事件名、补齐默认值、映射成内部事件后入库。别名 /v1/events。",
-                                             "request":  {
-                                                             "platform":  "vibe",
-                                                             "event":  "tool.end",
-                                                             "sessionId":  "sess-9a1c",
-                                                             "job":  {
-                                                                         "id":  "run-001",
-                                                                         "kind":  "test",
-                                                                         "label":  "pytest -q",
-                                                                         "status":  "done",
-                                                                         "current":  12,
-                                                                         "total":  12
-                                                                     },
-                                                             "payload":  {
-                                                                             "tool":  "Bash",
-                                                                             "command":  "pytest -q",
-                                                                             "exitCode":  0,
-                                                                             "durationMs":  8800
-                                                                         }
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "accepted":  true,
-                                                              "platform":  "vibe",
-                                                              "event":  "tool.end",
-                                                              "mapped":  "PostToolUse",
-                                                              "jobId":  "run-001"
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/ingest -H \"content-type: application/json\" -d @event.json"
-                                         },
-                                         {
-                                             "id":  "eco.events",
-                                             "name":  "上报事件（写入）",
-                                             "method":  "POST",
-                                             "path":  "/api/events",
-                                             "desc":  "所有平台统一走这个入口。配套 adapters/ 下有 Codex / DeepSeek 的现成转换脚本。",
-                                             "request":  {
-                                                             "platform":  "codex",
-                                                             "event":  "tool.end",
-                                                             "sessionId":  "sess-7f3a",
-                                                             "job":  {
-                                                                         "id":  "run-20261124-001",
-                                                                         "kind":  "build",
-                                                                         "label":  "npm run build",
-                                                                         "status":  "running",
-                                                                         "current":  3,
-                                                                         "total":  8,
-                                                                         "unit":  "step"
-                                                                     },
-                                                             "payload":  {
-                                                                             "tool":  "Bash",
-                                                                             "command":  "npm run build",
-                                                                             "durationMs":  4210,
-                                                                             "exitCode":  0
-                                                                         }
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "accepted":  true
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/events -H \"content-type: application/json\" -d @event.json"
-                                         },
-                                         {
-                                             "id":  "eco.state",
-                                             "name":  "读取状态（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/state",
-                                             "desc":  "完整快照：任务、进程、插件、资源占用。看板每秒走 SSE，这里用于一次性拉取。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "now":  1795000000000,
-                                                              "jobs":  [
-                                                                           {
-                                                                               "id":  "run-20261124-001",
-                                                                               "status":  "running",
-                                                                               "percent":  37.5,
-                                                                               "elapsedMs":  4210,
-                                                                               "etaMs":  7020
-                                                                           }
-                                                                       ],
-                                                              "summary":  {
-                                                                              "total":  1,
-                                                                              "running":  1,
-                                                                              "cpuPercent":  12.4,
-                                                                              "memMB":  486
-                                                                          }
-                                                          },
-                                             "curl":  "curl http://127.0.0.1:{port}/api/state"
-                                         },
-                                         {
-                                             "id":  "eco.stream",
-                                             "name":  "订阅实时流（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/stream",
-                                             "desc":  "SSE 长连接。state 帧只在真实变更时推，tick 帧每秒推一次轻量时钟字段。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "frames":  [
-                                                                             "event: state  data: { 完整快照 }",
-                                                                             "event: tick   data: { now, uptimeMs, jobs[], sources{} }"
-                                                                         ]
-                                                          },
-                                             "curl":  "curl -N http://127.0.0.1:{port}/api/stream"
-                                         },
-                                         {
-                                             "id":  "eco.config.read",
-                                             "name":  "读取配置（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/config",
-                                             "desc":  "降耗模块的当前配置。设置页载入时调用。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "config":  {
-                                                                             "scanIntervalMs":  6000,
-                                                                             "cpuThreshold":  60,
-                                                                             "memThresholdMB":  2048,
-                                                                             "autoTrim":  true,
-                                                                             "trimCooldownMs":  120000,
-                                                                             "platforms":  [
-                                                                                               "generic",
-                                                                                               "codebuddy",
-                                                                                               "codex",
-                                                                                               "deepseek",
-                                                                                               "vibe"
-                                                                                           ]
-                                                                         }
-                                                          },
-                                             "curl":  "curl http://127.0.0.1:{port}/api/config"
-                                         },
-                                         {
-                                             "id":  "eco.config.write",
-                                             "name":  "保存配置（写入）",
-                                             "method":  "POST",
-                                             "path":  "/api/config",
-                                             "desc":  "只提交要改的字段，未提交的保持原值。落盘到 state/config.json，重启后仍生效。",
-                                             "request":  {
-                                                             "scanIntervalMs":  8000,
-                                                             "cpuThreshold":  70,
-                                                             "memThresholdMB":  3072,
-                                                             "autoTrim":  false
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "config":  {
-                                                                             "scanIntervalMs":  8000,
-                                                                             "cpuThreshold":  70,
-                                                                             "memThresholdMB":  3072,
-                                                                             "autoTrim":  false,
-                                                                             "trimCooldownMs":  120000
-                                                                         }
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/config -H \"content-type: application/json\" -d \"{\\\"cpuThreshold\\\":70}\""
-                                         },
-                                         {
-                                             "id":  "eco.system",
-                                             "name":  "整机资源（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/system",
-                                             "desc":  "CPU 占用率、核心数、负载、内存总量/已用/占比、开机时长。CPU 需要两次采样求差，首次为 null。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "cpu":  {
-                                                                          "usagePercent":  62.8,
-                                                                          "cores":  8,
-                                                                          "loadavg":  [
-                                                                                          0.12,
-                                                                                          0.08,
-                                                                                          0.05
-                                                                                      ]
-                                                                      },
-                                                              "memory":  {
-                                                                             "totalMB":  6077,
-                                                                             "usedMB":  5810,
-                                                                             "usedPercent":  95.6
-                                                                         },
-                                                              "uptimeSec":  128400,
-                                                              "hostname":  "DESKTOP-XXXX"
-                                                          },
-                                             "curl":  "curl http://127.0.0.1:{port}/api/system"
-                                         },
-                                         {
-                                             "id":  "eco.procs",
-                                             "name":  "设备进程与归属（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/procs",
-                                             "desc":  "全机进程列表（按 CPU 排序），带归属分类、CPU 百分比、内存占用与受保护标记。采样约 1-2 秒，服务端缓存 2.5 秒。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "cached":  false,
-                                                              "tookMs":  1002,
-                                                              "total":  284,
-                                                              "procs":  [
-                                                                            {
-                                                                                "pid":  10136,
-                                                                                "name":  "CodeBuddy CN",
-                                                                                "cpuPercent":  65.1,
-                                                                                "memMB":  730,
-                                                                                "owner":  "AI 编辑器",
-                                                                                "protected":  false,
-                                                                                "protectedReason":  ""
-                                                                            }
-                                                                        ],
-                                                              "note":  "首次采样，CPU 百分比需要下一次刷新才有值"
-                                                          },
-                                             "curl":  "curl \"http://127.0.0.1:{port}/api/procs?limit=40\""
-                                         },
-                                         {
-                                             "id":  "eco.procs.kill",
-                                             "name":  "清理进程（写入）",
-                                             "method":  "POST",
-                                             "path":  "/api/procs/kill",
-                                             "desc":  "结束指定进程。系统关键进程、本服务自身、pid\u003c=4 会被拒绝并返回原因。",
-                                             "request":  {
-                                                             "pid":  16436,
-                                                             "name":  "node"
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "pid":  16436,
-                                                              "killedAt":  "2026-11-24T04:12:33.000Z"
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/procs/kill -H \"content-type: application/json\" -d \"{\\\"pid\\\":16436,\\\"name\\\":\\\"node\\\"}\""
-                                         },
-                                         {
-                                             "id":  "eco.procs.history",
-                                             "name":  "资源趋势（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/procs/history",
-                                             "desc":  "最近 5 分钟的 CPU / 内存折线数据（服务端每 5 秒采样，环形缓冲 60 点）。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "intervalMs":  5000,
-                                                              "windowSec":  300,
-                                                              "points":  [
-                                                                             {
-                                                                                 "t":  1795499000000,
-                                                                                 "cpu":  62.8,
-                                                                                 "mem":  95.6
-                                                                             }
-                                                                         ]
-                                                          },
-                                             "curl":  "curl http://127.0.0.1:{port}/api/procs/history"
-                                         },
-                                         {
-                                             "id":  "eco.procs.killgroup",
-                                             "name":  "整组清理（写入）",
-                                             "method":  "POST",
-                                             "path":  "/api/procs/kill-group",
-                                             "desc":  "按归属一次性结束该组全部可清理进程；受保护进程自动跳过，必须显式带 confirm:true。",
-                                             "request":  {
-                                                             "owner":  "AI 编辑器",
-                                                             "confirm":  true
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "owner":  "AI 编辑器",
-                                                              "killed":  [
-                                                                             {
-                                                                                 "pid":  10136,
-                                                                                 "name":  "CodeBuddy CN",
-                                                                                 "memMB":  730
-                                                                             }
-                                                                         ],
-                                                              "skipped":  [
-                                                                              {
-                                                                                  "pid":  9028,
-                                                                                  "name":  "explorer",
-                                                                                  "reason":  "系统关键进程"
-                                                                              }
-                                                                          ],
-                                                              "skippedTotal":  1
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/procs/kill-group -H \"content-type: application/json\" -d \"{\\\"owner\\\":\\\"AI 编辑器\\\",\\\"confirm\\\":true}\""
-                                         },
-                                         {
-                                             "id":  "eco.jobs",
-                                             "name":  "任务列表（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/jobs",
-                                             "desc":  "当前所有任务及其进度。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "jobs":  [
-                                                                           {
-                                                                               "id":  "build",
-                                                                               "status":  "running",
-                                                                               "label":  "构建",
-                                                                               "current":  3,
-                                                                               "total":  10
-                                                                           }
-                                                                       ]
-                                                          },
-                                             "curl":  "curl -X GET http://127.0.0.1:{port}/api/jobs"
-                                         },
-                                         {
-                                             "id":  "eco.progress",
-                                             "name":  "上报进度（写入）",
-                                             "method":  "POST",
-                                             "path":  "/api/progress",
-                                             "desc":  "任务进度上报；/api/report 为别名。",
-                                             "request":  {
-                                                             "id":  "build",
-                                                             "current":  4,
-                                                             "total":  10,
-                                                             "label":  "构建"
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "job":  {
-                                                                          "id":  "build",
-                                                                          "current":  4
-                                                                      }
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/progress"
-                                         },
-                                         {
-                                             "id":  "eco.clear",
-                                             "name":  "清理已完成（写入）",
-                                             "method":  "POST",
-                                             "path":  "/api/clear",
-                                             "desc":  "清掉已结束的任务，返回清理数量。",
-                                             "request":  {
-
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "removed":  3
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/clear"
-                                         },
-                                         {
-                                             "id":  "eco.guard",
-                                             "name":  "进程守护状态（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/guard",
-                                             "desc":  "重复测试进程守护：分组计数与处置建议。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "groups":  [
-                                                                             {
-                                                                                 "key":  "pytest",
-                                                                                 "count":  5,
-                                                                                 "verdict":  "warn"
-                                                                             }
-                                                                         ]
-                                                          },
-                                             "curl":  "curl -X GET http://127.0.0.1:{port}/api/guard"
-                                         },
-                                         {
-                                             "id":  "eco.guard.action",
-                                             "name":  "守护处置（写入）",
-                                             "method":  "POST",
-                                             "path":  "/api/guard/action",
-                                             "desc":  "对某个分组执行跳过/重试/终止。",
-                                             "request":  {
-                                                             "key":  "pytest",
-                                                             "action":  "kill"
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "killed":  3
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/guard/action"
-                                         },
-                                         {
-                                             "id":  "eco.logs.live",
-                                             "name":  "实时事件（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/logs/live",
-                                             "desc":  "最近的运行事件（含客户端上报的错误）。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "items":  [
-                                                                            {
-                                                                                "seq":  12,
-                                                                                "level":  "warn",
-                                                                                "scope":  "client",
-                                                                                "msg":  "x is null"
-                                                                            }
-                                                                        ]
-                                                          },
-                                             "curl":  "curl -X GET http://127.0.0.1:{port}/api/logs/live"
-                                         },
-                                         {
-                                             "id":  "eco.clientError",
-                                             "name":  "前端报错上报（写入）",
-                                             "method":  "POST",
-                                             "path":  "/api/client-error",
-                                             "desc":  "页面 JS 异常回传，便于排查前端问题。",
-                                             "request":  {
-                                                             "msg":  "x is null",
-                                                             "stack":  "at boot",
-                                                             "url":  "http://127.0.0.1:57910/"
-                                                         },
-                                             "response":  {
-                                                              "ok":  true
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/client-error"
-                                         },
-                                         {
-                                             "id":  "eco.report",
-                                             "name":  "上报进度（别名）",
-                                             "method":  "POST",
-                                             "path":  "/api/report",
-                                             "desc":  "/api/progress 的别名，行为完全一致；老集成用这个名字。",
-                                             "request":  {
-                                                             "id":  "build",
-                                                             "current":  7,
-                                                             "total":  10
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "job":  {
-                                                                          "id":  "build",
-                                                                          "current":  7
-                                                                      }
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/report"
-                                         }
-                                     ]
-                   },
-                   {
-                       "id":  "errvault",
-                       "title":  "报错库 · errvault",
-                       "port":  "errvault",
-                       "desc":  "把报错 / 卡死 / 被拦截事件连同根因与做法留档，下次遇到先检索再动手。",
-                       "endpoints":  [
-                                         {
-                                             "id":  "errvault.write",
-                                             "name":  "写入一条记录",
-                                             "method":  "POST",
-                                             "path":  "/api/entry",
-                                             "desc":  "同一个 symptom 重复提交不会新建，而是把出现次数加一。只传想改的字段即可。",
-                                             "request":  {
-                                                             "kind":  "blocked",
-                                                             "symptom":  "The process cannot access the file because it is being used by another process",
-                                                             "scope":  "machine",
-                                                             "repro":  "always",
-                                                             "severity":  "major",
-                                                             "tool":  "Bash / Remove-Item",
-                                                             "goal":  "删除构建产物目录",
-                                                             "cause":  "dll 被 explorer 或安全软件加载",
-                                                             "fix":  "先 takeown + icacls 授权，逐文件删除并跳过锁定项；仍失败的留到重启后清",
-                                                             "tags":  [
-                                                                          "filelock",
-                                                                          "windows"
-                                                                      ],
-                                                             "resolved":  true
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "id":  "ERR-20261124-091533-a1b2c3",
-                                                              "isNew":  true,
-                                                              "isRecur":  false,
-                                                              "entry":  {
-                                                                            "id":  "ERR-20261124-091533-a1b2c3",
-                                                                            "kind":  "blocked",
-                                                                            "scope":  "machine",
-                                                                            "repro":  "always",
-                                                                            "severity":  "major",
-                                                                            "count":  1,
-                                                                            "firstSeen":  "2026-11-24T09:15:33+08:00",
-                                                                            "lastSeen":  "2026-11-24T09:15:33+08:00"
-                                                                        }
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/entry -H \"content-type: application/json\" -d @entry.json"
-                                         },
-                                         {
-                                             "id":  "errvault.search",
-                                             "name":  "检索（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/search",
-                                             "desc":  "中文 2-gram + 英文分词，按字段权重打分。支持 q / kind / scope / repro / severity / tool / tag。",
-                                             "request":  {
-                                                             "q":  "文件被占用",
-                                                             "scope":  "machine",
-                                                             "limit":  5
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "count":  1,
-                                                              "rows":  [
-                                                                           {
-                                                                               "score":  12,
-                                                                               "hits":  [
-                                                                                            "symptom:占用",
-                                                                                            "scope:machine"
-                                                                                        ],
-                                                                               "entry":  {
-                                                                                             "id":  "ERR-20261124-091533-a1b2c3",
-                                                                                             "symptom":  "The process cannot access the file…",
-                                                                                             "severity":  "major",
-                                                                                             "count":  3
-                                                                                         }
-                                                                           }
-                                                                       ]
-                                                          },
-                                             "curl":  "curl \"http://127.0.0.1:{port}/api/search?q=%E6%96%87%E4%BB%B6%E8%A2%AB%E5%8D%A0%E7%94%A8\u0026limit=5\""
-                                         },
-                                         {
-                                             "id":  "errvault.stats",
-                                             "name":  "统计（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/stats",
-                                             "desc":  "按类型 / 范围 / 复现率 / 严重度分组，并给出出现次数最多的前几条。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "total":  12,
-                                                              "totalCount":  19,
-                                                              "resolved":  11,
-                                                              "unresolved":  1,
-                                                              "byScope":  {
-                                                                              "machine":  6,
-                                                                              "project":  5,
-                                                                              "global":  1
-                                                                          },
-                                                              "bySeverity":  {
-                                                                                 "major":  7,
-                                                                                 "blocker":  3,
-                                                                                 "minor":  2
-                                                                             },
-                                                              "topRecur":  [
-                                                                               {
-                                                                                   "id":  "ERR-…",
-                                                                                   "count":  4,
-                                                                                   "symptom":  "The process cannot access the file…"
-                                                                               }
-                                                                           ]
-                                                          },
-                                             "curl":  "curl http://127.0.0.1:{port}/api/stats"
-                                         },
-                                         {
-                                             "id":  "errvault.logs",
-                                             "name":  "运行日志（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/logs",
-                                             "desc":  "按月分文件的运行日志尾部，含 add / recur / update / hit / search / boot。",
-                                             "request":  {
-                                                             "tail":  200
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "file":  "errvault-202611.log",
-                                                              "total":  128,
-                                                              "lines":  [
-                                                                            "2026-11-24 09:15:33  INFO   add   ERR-…  kind=blocked  scope=machine  count=1"
-                                                                        ]
-                                                          },
-                                             "curl":  "curl \"http://127.0.0.1:{port}/api/logs?tail=50\""
-                                         },
-                                         {
-                                             "id":  "errvault.snippet",
-                                             "name":  "代码片段（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/snippet",
-                                             "desc":  "按 id 取某条记录关联的代码片段。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "snippet":  "app.post(...)"
-                                                          },
-                                             "curl":  "curl -X GET http://127.0.0.1:{port}/api/snippet"
-                                         },
-                                         {
-                                             "id":  "errvault.hit",
-                                             "name":  "命中计数（写入）",
-                                             "method":  "POST",
-                                             "path":  "/api/hit",
-                                             "desc":  "记录某条解法被再次命中，用于排序。",
-                                             "request":  {
-                                                             "id":  "e-1a2b"
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "hits":  4
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/hit"
-                                         }
-                                     ]
-                   },
-                   {
-                       "id":  "codevault",
-                       "title":  "索引库 · CodeVault",
-                       "port":  "codevault",
-                       "desc":  "项目索引与服务编排；跨域代理也在这里（设置页只跟它通信）。",
-                       "endpoints":  [
-                                         {
-                                             "id":  "codevault.file",
-                                             "name":  "读取源码（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/file",
-                                             "desc":  "只允许 codeRoots 白名单内的文本文件，上限 512 KB。",
-                                             "request":  {
-                                                             "path":  "E:\\AIWorkKit\\payload\\tools\\launch.mjs"
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "path":  "E:\\AIWorkKit\\payload\\tools\\launch.mjs",
-                                                              "lines":  320,
-                                                              "bytes":  12044,
-                                                              "text":  "#!/usr/bin/env node\n…"
-                                                          },
-                                             "curl":  "curl \"http://127.0.0.1:{port}/api/file?path=E%3A%5CAIWorkKit%5Cpayload%5Ctools%5Claunch.mjs\""
-                                         },
-                                         {
-                                             "id":  "codevault.launch",
-                                             "name":  "拉起服务（写入）",
-                                             "method":  "POST",
-                                             "path":  "/api/launch",
-                                             "desc":  "只允许本机调用；带请求体时必须是 JSON。",
-                                             "request":  {
-                                                             "app":  "eco"
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "app":  "eco",
-                                                              "started":  false,
-                                                              "url":  "http://127.0.0.1:{port}/"
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/launch -H \"content-type: application/json\" -d \"{\\\"app\\\":\\\"eco\\\"}\""
-                                         },
-                                         {
-                                             "id":  "codevault.services",
-                                             "name":  "服务清单（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/services",
-                                             "desc":  "各内嵌面板的在线状态与地址。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "apps":  {
-                                                                           "eco":  {
-                                                                                       "ok":  true,
-                                                                                       "url":  "http://127.0.0.1:57821/"
-                                                                                   }
-                                                                       }
-                                                          },
-                                             "curl":  "curl -X GET http://127.0.0.1:{port}/api/services"
-                                         },
-                                         {
-                                             "id":  "codevault.catalog",
-                                             "name":  "接口目录（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/catalog",
-                                             "desc":  "全部模块的接口清单（设置页数据源）。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "groups":  [
-
-                                                                         ]
-                                                          },
-                                             "curl":  "curl -X GET http://127.0.0.1:{port}/api/catalog"
-                                         },
-                                         {
-                                             "id":  "codevault.config",
-                                             "name":  "降耗配置（读写）",
-                                             "method":  "GET",
-                                             "path":  "/api/config",
-                                             "desc":  "代理到 Eco 的降耗配置；POST 同路径写入。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "config":  {
-                                                                             "scanIntervalMs":  6000
-                                                                         }
-                                                          },
-                                             "curl":  "curl -X GET http://127.0.0.1:{port}/api/config"
-                                         },
-                                         {
-                                             "id":  "codevault.projects",
-                                             "name":  "项目索引（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/projects",
-                                             "desc":  "CodeVault 的 projects.json 原样返回。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "data":  {
-                                                                           "projects":  [
-
-                                                                                        ]
-                                                                       }
-                                                          },
-                                             "curl":  "curl -X GET http://127.0.0.1:{port}/api/projects"
-                                         },
-                                         {
-                                             "id":  "codevault.repos",
-                                             "name":  "仓库清单（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/repos",
-                                             "desc":  "已登记仓库及其 git 状态。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "repos":  [
-
-                                                                        ]
-                                                          },
-                                             "curl":  "curl -X GET http://127.0.0.1:{port}/api/repos"
-                                         },
-                                         {
-                                             "id":  "codevault.scripts",
-                                             "name":  "脚本库（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/scripts",
-                                             "desc":  "可复用脚本库索引。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "items":  [
-
-                                                                        ]
-                                                          },
-                                             "curl":  "curl -X GET http://127.0.0.1:{port}/api/scripts"
-                                         }
-                                     ]
-                   },
-                   {
-                       "id":  "memcore",
-                       "title":  "记忆库 · memcore",
-                       "port":  "memcore",
-                       "desc":  "记忆归档：自动抽取 + 人工条目录入，生成每会话注入的 memcore.mdc，图谱页看项目—主题—会话结构。",
-                       "endpoints":  [
-                                         {
-                                             "id":  "memcore.sources",
-                                             "name":  "数据源健康（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/sources",
-                                             "desc":  "每个数据源读到多少条、耗时、是否失败。排查「为什么记忆没内容」先看这里。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "tookMs":  181,
-                                                              "total":  817,
-                                                              "sources":  [
-                                                                              {
-                                                                                  "id":  "codebuddy.rules",
-                                                                                  "label":  "CodeBuddy · 规则",
-                                                                                  "kind":  "platform",
-                                                                                  "ok":  true,
-                                                                                  "ms":  3,
-                                                                                  "count":  300
-                                                                              },
-                                                                              {
-                                                                                  "id":  "chat.messages",
-                                                                                  "label":  "对话指令",
-                                                                                  "kind":  "chat",
-                                                                                  "ok":  true,
-                                                                                  "ms":  12,
-                                                                                  "count":  234
-                                                                              }
-                                                                          ]
-                                                          },
-                                             "curl":  "curl http://127.0.0.1:{port}/api/sources"
-                                         },
-                                         {
-                                             "id":  "memcore.health",
-                                             "name":  "健康检查（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/health",
-                                             "desc":  "服务状态与记忆体量（会话数 / 消息数 / 人工条目数）。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "app":  "memcore",
-                                                              "pid":  9424,
-                                                              "port":  57912,
-                                                              "sessions":  72,
-                                                              "messages":  225,
-                                                              "notes":  0
-                                                          },
-                                             "curl":  "curl http://127.0.0.1:{port}/api/health"
-                                         },
-                                         {
-                                             "id":  "memcore.stats",
-                                             "name":  "统计（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/stats",
-                                             "desc":  "按月统计的会话/消息数量，用于活跃度展示。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "months":  [
-                                                                             {
-                                                                                 "month":  "2026-11",
-                                                                                 "sessions":  18,
-                                                                                 "messages":  64
-                                                                             }
-                                                                         ]
-                                                          },
-                                             "curl":  "curl http://127.0.0.1:{port}/api/stats"
-                                         },
-                                         {
-                                             "id":  "memcore.graph",
-                                             "name":  "知识图谱（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/graph",
-                                             "desc":  "项目—主题—会话的三层结构，供图谱页渲染。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "nodes":  [
-                                                                            {
-                                                                                "id":  "AIWorkKit",
-                                                                                "type":  "project",
-                                                                                "weight":  12
-                                                                            }
-                                                                        ],
-                                                              "links":  [
-
-                                                                        ]
-                                                          },
-                                             "curl":  "curl http://127.0.0.1:{port}/api/graph"
-                                         },
-                                         {
-                                             "id":  "memcore.memory",
-                                             "name":  "记忆条目（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/memory",
-                                             "desc":  "按项目/主题归并的记忆条目；可带 query 过滤。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "items":  [
-                                                                            {
-                                                                                "project":  "AIWorkKit",
-                                                                                "topic":  "打包",
-                                                                                "text":  "打包前先停服务"
-                                                                            }
-                                                                        ]
-                                                          },
-                                             "curl":  "curl \"http://127.0.0.1:{port}/api/memory?q=%E6%89%93%E5%8C%85\""
-                                         },
-                                         {
-                                             "id":  "memcore.search",
-                                             "name":  "检索（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/search",
-                                             "desc":  "全库检索：会话消息与人工条目一起命中。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "hits":  [
-                                                                           {
-                                                                               "source":  "note",
-                                                                               "text":  "打包脚本清空索引"
-                                                                           }
-                                                                       ]
-                                                          },
-                                             "curl":  "curl \"http://127.0.0.1:{port}/api/search?q=%E9%94%81\""
-                                         },
-                                         {
-                                             "id":  "memcore.sync",
-                                             "name":  "同步会话（写入）",
-                                             "method":  "POST",
-                                             "path":  "/api/sync",
-                                             "desc":  "扫描各平台会话目录，抽取待归档内容。",
-                                             "request":  {
-                                                             "platform":  "aiworkkit",
-                                                             "since":  "2026-11-01"
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "scanned":  72,
-                                                              "added":  6
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/sync -H \"content-type: application/json\" -d \"{\\\"platform\\\":\\\"aiworkkit\\\"}\""
-                                         },
-                                         {
-                                             "id":  "memcore.build",
-                                             "name":  "生成规则（写入）",
-                                             "method":  "POST",
-                                             "path":  "/api/build",
-                                             "desc":  "把记忆浓缩成 memcore.mdc（每会话注入的规则文件）。",
-                                             "request":  {
-                                                             "target":  "aiworkkit"
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "file":  "rules/memcore.mdc",
-                                                              "bytes":  4210
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/build -H \"content-type: application/json\" -d \"{}\""
-                                         },
-                                         {
-                                             "id":  "memcore.note",
-                                             "name":  "录入条目（写入）",
-                                             "method":  "POST",
-                                             "path":  "/api/note",
-                                             "desc":  "人工录入一条决策/约束/收尾摘要。DELETE 同一路径按 id 删除。",
-                                             "request":  {
-                                                             "project":  "AIWorkKit",
-                                                             "topic":  "打包",
-                                                             "text":  "打包只清 staging，不动源目录",
-                                                             "kind":  "constraint"
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "note":  {
-                                                                           "id":  "n-1f2a",
-                                                                           "createdAt":  "2026-11-26T10:00:00.000Z"
-                                                                       }
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/note -H \"content-type: application/json\" -d @note.json"
-                                         },
-                                         {
-                                             "id":  "memcore.overview",
-                                             "name":  "概览（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/overview",
-                                             "desc":  "统计、分类记忆、数据源健康状况。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "stats":  {
-                                                                            "sessions":  74
-                                                                        },
-                                                              "facts":  {
-                                                                            "total":  49,
-                                                                            "byType":  {
-                                                                                           "constraint":  25
-                                                                                       }
-                                                                        }
-                                                          },
-                                             "curl":  "curl -X GET http://127.0.0.1:{port}/api/overview"
-                                         },
-                                         {
-                                             "id":  "memcore.rule",
-                                             "name":  "常驻规则（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/rule",
-                                             "desc":  "当前生成的 memcore.mdc 内容。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "text":  "# 记忆规则…"
-                                                          },
-                                             "curl":  "curl -X GET http://127.0.0.1:{port}/api/rule"
-                                         },
-                                         {
-                                             "id":  "memcore.logs",
-                                             "name":  "运行日志（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/logs",
-                                             "desc":  "同步与构建的最近日志行。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "lines":  [
-                                                                            "sync messages+15"
-                                                                        ]
-                                                          },
-                                             "curl":  "curl -X GET http://127.0.0.1:{port}/api/logs"
-                                         },
-                                         {
-                                             "id":  "memcore.prune",
-                                             "name":  "清理过期（写入）",
-                                             "method":  "POST",
-                                             "path":  "/api/prune",
-                                             "desc":  "按保留策略清理过期会话与消息。",
-                                             "request":  {
-
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "removed":  0
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/prune"
-                                         },
-                                         {
-                                             "id":  "memcore.installRule",
-                                             "name":  "安装规则（写入）",
-                                             "method":  "POST",
-                                             "path":  "/api/install-rule",
-                                             "desc":  "把 memcore.mdc 写入指定平台的规则目录。",
-                                             "request":  {
-                                                             "target":  "codebuddy"
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "path":  "~/.codebuddy/rules/memcore.mdc"
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/install-rule"
-                                         },
-                                         {
-                                             "id":  "memcore.clientError",
-                                             "name":  "前端报错上报（写入）",
-                                             "method":  "POST",
-                                             "path":  "/api/client-error",
-                                             "desc":  "页面异常回传。",
-                                             "request":  {
-                                                             "msg":  "x is null"
-                                                         },
-                                             "response":  {
-                                                              "ok":  true
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/client-error"
-                                         },
-                                         {
-                                             "id":  "memcore.capabilities",
-                                             "name":  "本机能力清单（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/capabilities",
-                                             "desc":  "首层能力清单：已装软件、命令行工具、开发库、运行中服务、浏览器扩展，并映射成可读能力块。force=1 忽略 10 分钟缓存重扫。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "scannedAt":  1795664000000,
-                                                              "tookMs":  4781,
-                                                              "summary":  {
-                                                                              "capabilities":  10,
-                                                                              "apps":  109,
-                                                                              "cli":  7,
-                                                                              "pylibs":  9,
-                                                                              "nodelibs":  6,
-                                                                              "services":  24,
-                                                                              "extensions":  4
-                                                                          },
-                                                              "capabilities":  [
-                                                                                   {
-                                                                                       "id":  "cad",
-                                                                                       "name":  "CAD 建模与出图",
-                                                                                       "evidence":  [
-                                                                                                        "已装 CAD 软件",
-                                                                                                        "ezdxf（DXF 读写）"
-                                                                                                    ]
-                                                                                   },
-                                                                                   {
-                                                                                       "id":  "pdf",
-                                                                                       "name":  "PDF 文本与表格提取",
-                                                                                       "evidence":  [
-                                                                                                        "PyMuPDF（fitz）",
-                                                                                                        "pdfplumber（表格）"
-                                                                                                    ]
-                                                                                   }
-                                                                               ],
-                                                              "cli":  [
-                                                                          {
-                                                                              "name":  "Git",
-                                                                              "version":  "2.56.1",
-                                                                              "bundled":  true,
-                                                                              "use":  "版本控制"
-                                                                          }
-                                                                      ],
-                                                              "services":  [
-                                                                               {
-                                                                                   "port":  57910,
-                                                                                   "name":  "node.exe",
-                                                                                   "use":  "本地服务 / 网页发布"
-                                                                               }
-                                                                           ]
-                                                          },
-                                             "curl":  "curl \"http://127.0.0.1:{port}/api/capabilities?force=1\""
-                                         }
-                                     ]
-                   },
-                   {
-                       "id":  "tuner",
-                       "title":  "降温面板 · Tuner",
-                       "port":  "tuner",
-                       "desc":  "进程内存回收、优先级调整、挂起/恢复；面向 IDE 与后台子进程。",
-                       "endpoints":  [
-                                         {
-                                             "id":  "tuner.status",
-                                             "name":  "面板状态（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/status",
-                                             "desc":  "当前受管进程的内存与优先级快照。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "processes":  [
-                                                                                {
-                                                                                    "pid":  10136,
-                                                                                    "name":  "CodeBuddy CN",
-                                                                                    "memMB":  730
-                                                                                }
-                                                                            ]
-                                                          },
-                                             "curl":  "curl -X GET http://127.0.0.1:{port}/api/status"
-                                         },
-                                         {
-                                             "id":  "tuner.action",
-                                             "name":  "执行降温（写入）",
-                                             "method":  "POST",
-                                             "path":  "/api/action",
-                                             "desc":  "对指定进程执行回收/降优先级/挂起/恢复。",
-                                             "request":  {
-                                                             "action":  "trim",
-                                                             "pid":  10136
-                                                         },
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "freedMB":  128
-                                                          },
-                                             "curl":  "curl -X POST http://127.0.0.1:{port}/api/action"
-                                         },
-                                         {
-                                             "id":  "tuner.health",
-                                             "name":  "健康检查（输出）",
-                                             "method":  "GET",
-                                             "path":  "/api/health",
-                                             "desc":  "服务状态。",
-                                             "request":  null,
-                                             "response":  {
-                                                              "ok":  true,
-                                                              "version":  "2.2.1"
-                                                          },
-                                             "curl":  "curl -X GET http://127.0.0.1:{port}/api/health"
-                                         }
-                                     ]
-                   }
-               ]
+  "$comment": "接口目录：设置页按这份清单渲染卡片，「查看格式」直接展示 request/response。改接口时只改这里。",
+  "version": 1,
+  "groups": [
+    {
+      "id": "eco",
+      "title": "降耗模块 · Eco",
+      "port": "eco",
+      "desc": "接收各 AI 平台上报的任务/工具事件，统计进度与资源占用，并按阈值自动降耗。",
+      "endpoints": [
+        {
+          "id": "eco.ingest",
+          "name": "通用接入（推荐）",
+          "method": "POST",
+          "path": "/api/ingest",
+          "desc": "平台无关的标准入口：校验事件名、补齐默认值、映射成内部事件后入库。别名 /v1/events。",
+          "request": {
+            "platform": "vibe",
+            "event": "tool.end",
+            "sessionId": "sess-9a1c",
+            "job": {
+              "id": "run-001",
+              "kind": "test",
+              "label": "pytest -q",
+              "status": "done",
+              "current": 12,
+              "total": 12
+            },
+            "payload": {
+              "tool": "Bash",
+              "command": "pytest -q",
+              "exitCode": 0,
+              "durationMs": 8800
+            }
+          },
+          "response": {
+            "ok": true,
+            "accepted": true,
+            "platform": "vibe",
+            "event": "tool.end",
+            "mapped": "PostToolUse",
+            "jobId": "run-001"
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/ingest -H \"content-type: application/json\" -d @event.json"
+        },
+        {
+          "id": "eco.events",
+          "name": "上报事件（写入）",
+          "method": "POST",
+          "path": "/api/events",
+          "desc": "所有平台统一走这个入口。配套 adapters/ 下有 Codex / DeepSeek 的现成转换脚本。",
+          "request": {
+            "platform": "codex",
+            "event": "tool.end",
+            "sessionId": "sess-7f3a",
+            "job": {
+              "id": "run-20261124-001",
+              "kind": "build",
+              "label": "npm run build",
+              "status": "running",
+              "current": 3,
+              "total": 8,
+              "unit": "step"
+            },
+            "payload": {
+              "tool": "Bash",
+              "command": "npm run build",
+              "durationMs": 4210,
+              "exitCode": 0
+            }
+          },
+          "response": {
+            "ok": true,
+            "accepted": true
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/events -H \"content-type: application/json\" -d @event.json"
+        },
+        {
+          "id": "eco.state",
+          "name": "读取状态（输出）",
+          "method": "GET",
+          "path": "/api/state",
+          "desc": "完整快照：任务、进程、插件、资源占用。看板每秒走 SSE，这里用于一次性拉取。",
+          "request": null,
+          "response": {
+            "now": 1795000000000,
+            "jobs": [
+              {
+                "id": "run-20261124-001",
+                "status": "running",
+                "percent": 37.5,
+                "elapsedMs": 4210,
+                "etaMs": 7020
+              }
+            ],
+            "summary": {
+              "total": 1,
+              "running": 1,
+              "cpuPercent": 12.4,
+              "memMB": 486
+            }
+          },
+          "curl": "curl http://127.0.0.1:{port}/api/state"
+        },
+        {
+          "id": "eco.stream",
+          "name": "订阅实时流（输出）",
+          "method": "GET",
+          "path": "/api/stream",
+          "desc": "SSE 长连接。state 帧只在真实变更时推，tick 帧每秒推一次轻量时钟字段。",
+          "request": null,
+          "response": {
+            "frames": [
+              "event: state  data: { 完整快照 }",
+              "event: tick   data: { now, uptimeMs, jobs[], sources{} }"
+            ]
+          },
+          "curl": "curl -N http://127.0.0.1:{port}/api/stream"
+        },
+        {
+          "id": "eco.config.read",
+          "name": "读取配置（输出）",
+          "method": "GET",
+          "path": "/api/config",
+          "desc": "降耗模块的当前配置。设置页载入时调用。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "config": {
+              "scanIntervalMs": 6000,
+              "cpuThreshold": 60,
+              "memThresholdMB": 2048,
+              "autoTrim": true,
+              "trimCooldownMs": 120000,
+              "platforms": [
+                "generic",
+                "codebuddy",
+                "codex",
+                "deepseek",
+                "vibe"
+              ]
+            }
+          },
+          "curl": "curl http://127.0.0.1:{port}/api/config"
+        },
+        {
+          "id": "eco.config.write",
+          "name": "保存配置（写入）",
+          "method": "POST",
+          "path": "/api/config",
+          "desc": "只提交要改的字段，未提交的保持原值。落盘到 state/config.json，重启后仍生效。",
+          "request": {
+            "scanIntervalMs": 8000,
+            "cpuThreshold": 70,
+            "memThresholdMB": 3072,
+            "autoTrim": false
+          },
+          "response": {
+            "ok": true,
+            "config": {
+              "scanIntervalMs": 8000,
+              "cpuThreshold": 70,
+              "memThresholdMB": 3072,
+              "autoTrim": false,
+              "trimCooldownMs": 120000
+            }
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/config -H \"content-type: application/json\" -d \"{\\\"cpuThreshold\\\":70}\""
+        },
+        {
+          "id": "eco.system",
+          "name": "整机资源（输出）",
+          "method": "GET",
+          "path": "/api/system",
+          "desc": "CPU 占用率、核心数、负载、内存总量/已用/占比、开机时长。CPU 需要两次采样求差，首次为 null。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "cpu": {
+              "usagePercent": 62.8,
+              "cores": 8,
+              "loadavg": [
+                0.12,
+                0.08,
+                0.05
+              ]
+            },
+            "memory": {
+              "totalMB": 6077,
+              "usedMB": 5810,
+              "usedPercent": 95.6
+            },
+            "uptimeSec": 128400,
+            "hostname": "DESKTOP-XXXX"
+          },
+          "curl": "curl http://127.0.0.1:{port}/api/system"
+        },
+        {
+          "id": "eco.procs",
+          "name": "设备进程与归属（输出）",
+          "method": "GET",
+          "path": "/api/procs",
+          "desc": "全机进程列表（按 CPU 排序），带归属分类、CPU 百分比、内存占用与受保护标记。采样约 1-2 秒，服务端缓存 2.5 秒。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "cached": false,
+            "tookMs": 1002,
+            "total": 284,
+            "procs": [
+              {
+                "pid": 10136,
+                "name": "CodeBuddy CN",
+                "cpuPercent": 65.1,
+                "memMB": 730,
+                "owner": "AI 编辑器",
+                "protected": false,
+                "protectedReason": ""
+              }
+            ],
+            "note": "首次采样，CPU 百分比需要下一次刷新才有值"
+          },
+          "curl": "curl \"http://127.0.0.1:{port}/api/procs?limit=40\""
+        },
+        {
+          "id": "eco.procs.kill",
+          "name": "清理进程（写入）",
+          "method": "POST",
+          "path": "/api/procs/kill",
+          "desc": "结束指定进程。系统关键进程、本服务自身、pid<=4 会被拒绝并返回原因。",
+          "request": {
+            "pid": 16436,
+            "name": "node"
+          },
+          "response": {
+            "ok": true,
+            "pid": 16436,
+            "killedAt": "2026-11-24T04:12:33.000Z"
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/procs/kill -H \"content-type: application/json\" -d \"{\\\"pid\\\":16436,\\\"name\\\":\\\"node\\\"}\""
+        },
+        {
+          "id": "eco.procs.history",
+          "name": "资源趋势（输出）",
+          "method": "GET",
+          "path": "/api/procs/history",
+          "desc": "最近 5 分钟的 CPU / 内存折线数据（服务端每 5 秒采样，环形缓冲 60 点）。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "intervalMs": 5000,
+            "windowSec": 300,
+            "points": [
+              {
+                "t": 1795499000000,
+                "cpu": 62.8,
+                "mem": 95.6
+              }
+            ]
+          },
+          "curl": "curl http://127.0.0.1:{port}/api/procs/history"
+        },
+        {
+          "id": "eco.procs.killgroup",
+          "name": "整组清理（写入）",
+          "method": "POST",
+          "path": "/api/procs/kill-group",
+          "desc": "按归属一次性结束该组全部可清理进程；受保护进程自动跳过，必须显式带 confirm:true。",
+          "request": {
+            "owner": "AI 编辑器",
+            "confirm": true
+          },
+          "response": {
+            "ok": true,
+            "owner": "AI 编辑器",
+            "killed": [
+              {
+                "pid": 10136,
+                "name": "CodeBuddy CN",
+                "memMB": 730
+              }
+            ],
+            "skipped": [
+              {
+                "pid": 9028,
+                "name": "explorer",
+                "reason": "系统关键进程"
+              }
+            ],
+            "skippedTotal": 1
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/procs/kill-group -H \"content-type: application/json\" -d \"{\\\"owner\\\":\\\"AI 编辑器\\\",\\\"confirm\\\":true}\""
+        },
+        {
+          "id": "eco.jobs",
+          "name": "任务列表（输出）",
+          "method": "GET",
+          "path": "/api/jobs",
+          "desc": "当前所有任务及其进度。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "jobs": [
+              {
+                "id": "build",
+                "status": "running",
+                "label": "构建",
+                "current": 3,
+                "total": 10
+              }
+            ]
+          },
+          "curl": "curl -X GET http://127.0.0.1:{port}/api/jobs"
+        },
+        {
+          "id": "eco.progress",
+          "name": "上报进度（写入）",
+          "method": "POST",
+          "path": "/api/progress",
+          "desc": "任务进度上报；/api/report 为别名。",
+          "request": {
+            "id": "build",
+            "current": 4,
+            "total": 10,
+            "label": "构建"
+          },
+          "response": {
+            "ok": true,
+            "job": {
+              "id": "build",
+              "current": 4
+            }
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/progress"
+        },
+        {
+          "id": "eco.clear",
+          "name": "清理已完成（写入）",
+          "method": "POST",
+          "path": "/api/clear",
+          "desc": "清掉已结束的任务，返回清理数量。",
+          "request": {},
+          "response": {
+            "ok": true,
+            "removed": 3
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/clear"
+        },
+        {
+          "id": "eco.guard",
+          "name": "进程守护状态（输出）",
+          "method": "GET",
+          "path": "/api/guard",
+          "desc": "重复测试进程守护：分组计数与处置建议。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "groups": [
+              {
+                "key": "pytest",
+                "count": 5,
+                "verdict": "warn"
+              }
+            ]
+          },
+          "curl": "curl -X GET http://127.0.0.1:{port}/api/guard"
+        },
+        {
+          "id": "eco.guard.action",
+          "name": "守护处置（写入）",
+          "method": "POST",
+          "path": "/api/guard/action",
+          "desc": "对某个分组执行跳过/重试/终止。",
+          "request": {
+            "key": "pytest",
+            "action": "kill"
+          },
+          "response": {
+            "ok": true,
+            "killed": 3
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/guard/action"
+        },
+        {
+          "id": "eco.logs.live",
+          "name": "实时事件（输出）",
+          "method": "GET",
+          "path": "/api/logs/live",
+          "desc": "最近的运行事件（含客户端上报的错误）。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "items": [
+              {
+                "seq": 12,
+                "level": "warn",
+                "scope": "client",
+                "msg": "x is null"
+              }
+            ]
+          },
+          "curl": "curl -X GET http://127.0.0.1:{port}/api/logs/live"
+        },
+        {
+          "id": "eco.clientError",
+          "name": "前端报错上报（写入）",
+          "method": "POST",
+          "path": "/api/client-error",
+          "desc": "页面 JS 异常回传，便于排查前端问题。",
+          "request": {
+            "msg": "x is null",
+            "stack": "at boot",
+            "url": "http://127.0.0.1:57910/"
+          },
+          "response": {
+            "ok": true
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/client-error"
+        },
+        {
+          "id": "eco.report",
+          "name": "上报进度（别名）",
+          "method": "POST",
+          "path": "/api/report",
+          "desc": "/api/progress 的别名，行为完全一致；老集成用这个名字。",
+          "request": {
+            "id": "build",
+            "current": 7,
+            "total": 10
+          },
+          "response": {
+            "ok": true,
+            "job": {
+              "id": "build",
+              "current": 7
+            }
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/report"
+        }
+      ]
+    },
+    {
+      "id": "errvault",
+      "title": "报错库 · errvault",
+      "port": "errvault",
+      "desc": "把报错 / 卡死 / 被拦截事件连同根因与做法留档，下次遇到先检索再动手。",
+      "endpoints": [
+        {
+          "id": "errvault.write",
+          "name": "写入一条记录",
+          "method": "POST",
+          "path": "/api/entry",
+          "desc": "同一个 symptom 重复提交不会新建，而是把出现次数加一。只传想改的字段即可。",
+          "request": {
+            "kind": "blocked",
+            "symptom": "The process cannot access the file because it is being used by another process",
+            "scope": "machine",
+            "repro": "always",
+            "severity": "major",
+            "tool": "Bash / Remove-Item",
+            "goal": "删除构建产物目录",
+            "cause": "dll 被 explorer 或安全软件加载",
+            "fix": "先 takeown + icacls 授权，逐文件删除并跳过锁定项；仍失败的留到重启后清",
+            "tags": [
+              "filelock",
+              "windows"
+            ],
+            "resolved": true
+          },
+          "response": {
+            "ok": true,
+            "id": "ERR-20261124-091533-a1b2c3",
+            "isNew": true,
+            "isRecur": false,
+            "entry": {
+              "id": "ERR-20261124-091533-a1b2c3",
+              "kind": "blocked",
+              "scope": "machine",
+              "repro": "always",
+              "severity": "major",
+              "count": 1,
+              "firstSeen": "2026-11-24T09:15:33+08:00",
+              "lastSeen": "2026-11-24T09:15:33+08:00"
+            }
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/entry -H \"content-type: application/json\" -d @entry.json"
+        },
+        {
+          "id": "errvault.search",
+          "name": "检索（输出）",
+          "method": "GET",
+          "path": "/api/search",
+          "desc": "中文 2-gram + 英文分词，按字段权重打分。支持 q / kind / scope / repro / severity / tool / tag。",
+          "request": {
+            "q": "文件被占用",
+            "scope": "machine",
+            "limit": 5
+          },
+          "response": {
+            "ok": true,
+            "count": 1,
+            "rows": [
+              {
+                "score": 12,
+                "hits": [
+                  "symptom:占用",
+                  "scope:machine"
+                ],
+                "entry": {
+                  "id": "ERR-20261124-091533-a1b2c3",
+                  "symptom": "The process cannot access the file…",
+                  "severity": "major",
+                  "count": 3
+                }
+              }
+            ]
+          },
+          "curl": "curl \"http://127.0.0.1:{port}/api/search?q=%E6%96%87%E4%BB%B6%E8%A2%AB%E5%8D%A0%E7%94%A8&limit=5\""
+        },
+        {
+          "id": "errvault.stats",
+          "name": "统计（输出）",
+          "method": "GET",
+          "path": "/api/stats",
+          "desc": "按类型 / 范围 / 复现率 / 严重度分组，并给出出现次数最多的前几条。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "total": 12,
+            "totalCount": 19,
+            "resolved": 11,
+            "unresolved": 1,
+            "byScope": {
+              "machine": 6,
+              "project": 5,
+              "global": 1
+            },
+            "bySeverity": {
+              "major": 7,
+              "blocker": 3,
+              "minor": 2
+            },
+            "topRecur": [
+              {
+                "id": "ERR-…",
+                "count": 4,
+                "symptom": "The process cannot access the file…"
+              }
+            ]
+          },
+          "curl": "curl http://127.0.0.1:{port}/api/stats"
+        },
+        {
+          "id": "errvault.logs",
+          "name": "运行日志（输出）",
+          "method": "GET",
+          "path": "/api/logs",
+          "desc": "按月分文件的运行日志尾部，含 add / recur / update / hit / search / boot。",
+          "request": {
+            "tail": 200
+          },
+          "response": {
+            "ok": true,
+            "file": "errvault-202611.log",
+            "total": 128,
+            "lines": [
+              "2026-11-24 09:15:33  INFO   add   ERR-…  kind=blocked  scope=machine  count=1"
+            ]
+          },
+          "curl": "curl \"http://127.0.0.1:{port}/api/logs?tail=50\""
+        },
+        {
+          "id": "errvault.snippet",
+          "name": "代码片段（输出）",
+          "method": "GET",
+          "path": "/api/snippet",
+          "desc": "按 id 取某条记录关联的代码片段。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "snippet": "app.post(...)"
+          },
+          "curl": "curl -X GET http://127.0.0.1:{port}/api/snippet"
+        },
+        {
+          "id": "errvault.hit",
+          "name": "命中计数（写入）",
+          "method": "POST",
+          "path": "/api/hit",
+          "desc": "记录某条解法被再次命中，用于排序。",
+          "request": {
+            "id": "e-1a2b"
+          },
+          "response": {
+            "ok": true,
+            "hits": 4
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/hit"
+        }
+      ]
+    },
+    {
+      "id": "codevault",
+      "title": "索引库 · CodeVault",
+      "port": "codevault",
+      "desc": "项目索引与服务编排；跨域代理也在这里（设置页只跟它通信）。",
+      "endpoints": [
+        {
+          "id": "codevault.file",
+          "name": "读取源码（输出）",
+          "method": "GET",
+          "path": "/api/file",
+          "desc": "只允许 codeRoots 白名单内的文本文件，上限 512 KB。",
+          "request": {
+            "path": "E:\\AIWorkKit\\payload\\tools\\launch.mjs"
+          },
+          "response": {
+            "ok": true,
+            "path": "E:\\AIWorkKit\\payload\\tools\\launch.mjs",
+            "lines": 320,
+            "bytes": 12044,
+            "text": "#!/usr/bin/env node\n…"
+          },
+          "curl": "curl \"http://127.0.0.1:{port}/api/file?path=E%3A%5CAIWorkKit%5Cpayload%5Ctools%5Claunch.mjs\""
+        },
+        {
+          "id": "codevault.launch",
+          "name": "拉起服务（写入）",
+          "method": "POST",
+          "path": "/api/launch",
+          "desc": "只允许本机调用；带请求体时必须是 JSON。",
+          "request": {
+            "app": "eco"
+          },
+          "response": {
+            "ok": true,
+            "app": "eco",
+            "started": false,
+            "url": "http://127.0.0.1:{port}/"
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/launch -H \"content-type: application/json\" -d \"{\\\"app\\\":\\\"eco\\\"}\""
+        },
+        {
+          "id": "codevault.services",
+          "name": "服务清单（输出）",
+          "method": "GET",
+          "path": "/api/services",
+          "desc": "各内嵌面板的在线状态与地址。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "apps": {
+              "eco": {
+                "ok": true,
+                "url": "http://127.0.0.1:57821/"
+              }
+            }
+          },
+          "curl": "curl -X GET http://127.0.0.1:{port}/api/services"
+        },
+        {
+          "id": "codevault.catalog",
+          "name": "接口目录（输出）",
+          "method": "GET",
+          "path": "/api/catalog",
+          "desc": "全部模块的接口清单（设置页数据源）。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "groups": []
+          },
+          "curl": "curl -X GET http://127.0.0.1:{port}/api/catalog"
+        },
+        {
+          "id": "codevault.config",
+          "name": "降耗配置（读写）",
+          "method": "GET",
+          "path": "/api/config",
+          "desc": "代理到 Eco 的降耗配置；POST 同路径写入。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "config": {
+              "scanIntervalMs": 6000
+            }
+          },
+          "curl": "curl -X GET http://127.0.0.1:{port}/api/config"
+        },
+        {
+          "id": "codevault.projects",
+          "name": "项目索引（输出）",
+          "method": "GET",
+          "path": "/api/projects",
+          "desc": "CodeVault 的 projects.json 原样返回。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "data": {
+              "projects": []
+            }
+          },
+          "curl": "curl -X GET http://127.0.0.1:{port}/api/projects"
+        },
+        {
+          "id": "codevault.repos",
+          "name": "仓库清单（输出）",
+          "method": "GET",
+          "path": "/api/repos",
+          "desc": "已登记仓库及其 git 状态。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "repos": []
+          },
+          "curl": "curl -X GET http://127.0.0.1:{port}/api/repos"
+        },
+        {
+          "id": "codevault.scripts",
+          "name": "脚本库（输出）",
+          "method": "GET",
+          "path": "/api/scripts",
+          "desc": "可复用脚本库索引。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "items": []
+          },
+          "curl": "curl -X GET http://127.0.0.1:{port}/api/scripts"
+        }
+      ]
+    },
+    {
+      "id": "memcore",
+      "title": "记忆库 · memcore",
+      "port": "memcore",
+      "desc": "记忆归档：自动抽取 + 人工条目录入，生成每会话注入的 memcore.mdc，图谱页看项目—主题—会话结构。",
+      "endpoints": [
+        {
+          "id": "memcore.sources",
+          "name": "数据源健康（输出）",
+          "method": "GET",
+          "path": "/api/sources",
+          "desc": "每个数据源读到多少条、耗时、是否失败。排查「为什么记忆没内容」先看这里。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "tookMs": 181,
+            "total": 817,
+            "sources": [
+              {
+                "id": "codebuddy.rules",
+                "label": "CodeBuddy · 规则",
+                "kind": "platform",
+                "ok": true,
+                "ms": 3,
+                "count": 300
+              },
+              {
+                "id": "chat.messages",
+                "label": "对话指令",
+                "kind": "chat",
+                "ok": true,
+                "ms": 12,
+                "count": 234
+              }
+            ]
+          },
+          "curl": "curl http://127.0.0.1:{port}/api/sources"
+        },
+        {
+          "id": "memcore.health",
+          "name": "健康检查（输出）",
+          "method": "GET",
+          "path": "/api/health",
+          "desc": "服务状态与记忆体量（会话数 / 消息数 / 人工条目数）。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "app": "memcore",
+            "pid": 9424,
+            "port": 57912,
+            "sessions": 72,
+            "messages": 225,
+            "notes": 0
+          },
+          "curl": "curl http://127.0.0.1:{port}/api/health"
+        },
+        {
+          "id": "memcore.stats",
+          "name": "统计（输出）",
+          "method": "GET",
+          "path": "/api/stats",
+          "desc": "按月统计的会话/消息数量，用于活跃度展示。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "months": [
+              {
+                "month": "2026-11",
+                "sessions": 18,
+                "messages": 64
+              }
+            ]
+          },
+          "curl": "curl http://127.0.0.1:{port}/api/stats"
+        },
+        {
+          "id": "memcore.graph",
+          "name": "知识图谱（输出）",
+          "method": "GET",
+          "path": "/api/graph",
+          "desc": "项目—主题—会话的三层结构，供图谱页渲染。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "nodes": [
+              {
+                "id": "AIWorkKit",
+                "type": "project",
+                "weight": 12
+              }
+            ],
+            "links": []
+          },
+          "curl": "curl http://127.0.0.1:{port}/api/graph"
+        },
+        {
+          "id": "memcore.memory",
+          "name": "记忆条目（输出）",
+          "method": "GET",
+          "path": "/api/memory",
+          "desc": "按项目/主题归并的记忆条目；可带 query 过滤。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "items": [
+              {
+                "project": "AIWorkKit",
+                "topic": "打包",
+                "text": "打包前先停服务"
+              }
+            ]
+          },
+          "curl": "curl \"http://127.0.0.1:{port}/api/memory?q=%E6%89%93%E5%8C%85\""
+        },
+        {
+          "id": "memcore.search",
+          "name": "检索（输出）",
+          "method": "GET",
+          "path": "/api/search",
+          "desc": "全库检索：会话消息与人工条目一起命中。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "hits": [
+              {
+                "source": "note",
+                "text": "打包脚本清空索引"
+              }
+            ]
+          },
+          "curl": "curl \"http://127.0.0.1:{port}/api/search?q=%E9%94%81\""
+        },
+        {
+          "id": "memcore.sync",
+          "name": "同步会话（写入）",
+          "method": "POST",
+          "path": "/api/sync",
+          "desc": "扫描各平台会话目录，抽取待归档内容。",
+          "request": {
+            "platform": "aiworkkit",
+            "since": "2026-11-01"
+          },
+          "response": {
+            "ok": true,
+            "scanned": 72,
+            "added": 6
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/sync -H \"content-type: application/json\" -d \"{\\\"platform\\\":\\\"aiworkkit\\\"}\""
+        },
+        {
+          "id": "memcore.build",
+          "name": "生成规则（写入）",
+          "method": "POST",
+          "path": "/api/build",
+          "desc": "把记忆浓缩成 memcore.mdc（每会话注入的规则文件）。",
+          "request": {
+            "target": "aiworkkit"
+          },
+          "response": {
+            "ok": true,
+            "file": "rules/memcore.mdc",
+            "bytes": 4210
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/build -H \"content-type: application/json\" -d \"{}\""
+        },
+        {
+          "id": "memcore.note",
+          "name": "录入条目（写入）",
+          "method": "POST",
+          "path": "/api/note",
+          "desc": "人工录入一条决策/约束/收尾摘要。DELETE 同一路径按 id 删除。",
+          "request": {
+            "project": "AIWorkKit",
+            "topic": "打包",
+            "text": "打包只清 staging，不动源目录",
+            "kind": "constraint"
+          },
+          "response": {
+            "ok": true,
+            "note": {
+              "id": "n-1f2a",
+              "createdAt": "2026-11-26T10:00:00.000Z"
+            }
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/note -H \"content-type: application/json\" -d @note.json"
+        },
+        {
+          "id": "memcore.overview",
+          "name": "概览（输出）",
+          "method": "GET",
+          "path": "/api/overview",
+          "desc": "统计、分类记忆、数据源健康状况。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "stats": {
+              "sessions": 74
+            },
+            "facts": {
+              "total": 49,
+              "byType": {
+                "constraint": 25
+              }
+            }
+          },
+          "curl": "curl -X GET http://127.0.0.1:{port}/api/overview"
+        },
+        {
+          "id": "memcore.rule",
+          "name": "常驻规则（输出）",
+          "method": "GET",
+          "path": "/api/rule",
+          "desc": "当前生成的 memcore.mdc 内容。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "text": "# 记忆规则…"
+          },
+          "curl": "curl -X GET http://127.0.0.1:{port}/api/rule"
+        },
+        {
+          "id": "memcore.logs",
+          "name": "运行日志（输出）",
+          "method": "GET",
+          "path": "/api/logs",
+          "desc": "同步与构建的最近日志行。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "lines": [
+              "sync messages+15"
+            ]
+          },
+          "curl": "curl -X GET http://127.0.0.1:{port}/api/logs"
+        },
+        {
+          "id": "memcore.prune",
+          "name": "清理过期（写入）",
+          "method": "POST",
+          "path": "/api/prune",
+          "desc": "按保留策略清理过期会话与消息。",
+          "request": {},
+          "response": {
+            "ok": true,
+            "removed": 0
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/prune"
+        },
+        {
+          "id": "memcore.installRule",
+          "name": "安装规则（写入）",
+          "method": "POST",
+          "path": "/api/install-rule",
+          "desc": "把 memcore.mdc 写入指定平台的规则目录。",
+          "request": {
+            "target": "codebuddy"
+          },
+          "response": {
+            "ok": true,
+            "path": "~/.codebuddy/rules/memcore.mdc"
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/install-rule"
+        },
+        {
+          "id": "memcore.clientError",
+          "name": "前端报错上报（写入）",
+          "method": "POST",
+          "path": "/api/client-error",
+          "desc": "页面异常回传。",
+          "request": {
+            "msg": "x is null"
+          },
+          "response": {
+            "ok": true
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/client-error"
+        },
+        {
+          "id": "memcore.capabilities",
+          "name": "本机能力清单（输出）",
+          "method": "GET",
+          "path": "/api/capabilities",
+          "desc": "首层能力清单：已装软件、命令行工具、开发库、运行中服务、浏览器扩展，并映射成可读能力块。force=1 忽略 10 分钟缓存重扫。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "scannedAt": 1795664000000,
+            "tookMs": 4781,
+            "summary": {
+              "capabilities": 10,
+              "apps": 109,
+              "cli": 7,
+              "pylibs": 9,
+              "nodelibs": 6,
+              "services": 24,
+              "extensions": 4
+            },
+            "capabilities": [
+              {
+                "id": "cad",
+                "name": "CAD 建模与出图",
+                "evidence": [
+                  "已装 CAD 软件",
+                  "ezdxf（DXF 读写）"
+                ]
+              },
+              {
+                "id": "pdf",
+                "name": "PDF 文本与表格提取",
+                "evidence": [
+                  "PyMuPDF（fitz）",
+                  "pdfplumber（表格）"
+                ]
+              }
+            ],
+            "cli": [
+              {
+                "name": "Git",
+                "version": "2.56.1",
+                "bundled": true,
+                "use": "版本控制"
+              }
+            ],
+            "services": [
+              {
+                "port": 57910,
+                "name": "node.exe",
+                "use": "本地服务 / 网页发布"
+              }
+            ]
+          },
+          "curl": "curl \"http://127.0.0.1:{port}/api/capabilities?force=1\""
+        }
+      ]
+    },
+    {
+      "id": "tuner",
+      "title": "降温面板 · Tuner",
+      "port": "tuner",
+      "desc": "进程内存回收、优先级调整、挂起/恢复；面向 IDE 与后台子进程。",
+      "endpoints": [
+        {
+          "id": "tuner.status",
+          "name": "面板状态（输出）",
+          "method": "GET",
+          "path": "/api/status",
+          "desc": "当前受管进程的内存与优先级快照。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "processes": [
+              {
+                "pid": 10136,
+                "name": "CodeBuddy CN",
+                "memMB": 730
+              }
+            ]
+          },
+          "curl": "curl -X GET http://127.0.0.1:{port}/api/status"
+        },
+        {
+          "id": "tuner.action",
+          "name": "执行降温（写入）",
+          "method": "POST",
+          "path": "/api/action",
+          "desc": "对指定进程执行回收/降优先级/挂起/恢复。",
+          "request": {
+            "action": "trim",
+            "pid": 10136
+          },
+          "response": {
+            "ok": true,
+            "freedMB": 128
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/action"
+        },
+        {
+          "id": "tuner.health",
+          "name": "健康检查（输出）",
+          "method": "GET",
+          "path": "/api/health",
+          "desc": "服务状态。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "version": "2.2.1"
+          },
+          "curl": "curl -X GET http://127.0.0.1:{port}/api/health"
+        }
+      ]
+    },
+    {
+      "id": "scriptvault",
+      "title": "脚本库 · ScriptVault",
+      "port": "scriptvault",
+      "desc": "扫描 lib/tools/py/tests 目录里每个脚本的头部元数据（名称/分类/用途/用法/是否可复用），提供索引查询、源码读取与索引重建。",
+      "endpoints": [
+        {
+          "id": "scriptvault.index",
+          "name": "脚本索引（推荐）",
+          "method": "GET",
+          "path": "/api/index",
+          "desc": "实时扫描四个目录，返回统计、分类与条目列表；条目含 name/kind/category/categoryLabel/purpose/input/usage/reuse/bytes/lines/mtime。",
+          "request": {},
+          "response": {
+            "ok": true,
+            "schema": 1,
+            "generatedAt": "2026-12-05",
+            "summary": {
+              "total": 22,
+              "modules": 7,
+              "tools": 9,
+              "python": 3,
+              "tests": 3,
+              "documented": 21,
+              "reusable": 15
+            },
+            "categories": [
+              {
+                "id": "core",
+                "label": "核心模块",
+                "count": 3
+              }
+            ],
+            "entries": [
+              {
+                "kind": "lib",
+                "file": "cdp.mjs",
+                "path": "lib/cdp.mjs",
+                "bytes": 6120,
+                "lines": 210,
+                "mtime": "2026-11-28",
+                "name": "cdp",
+                "category": "browser",
+                "categoryLabel": "浏览器 / CDP",
+                "purpose": "Minimal Chrome DevTools Protocol client",
+                "input": "--port N",
+                "usage": "import { connect } from './lib/cdp.mjs';",
+                "reuse": true
+              }
+            ]
+          },
+          "curl": "curl http://127.0.0.1:{port}/api/index"
+        },
+        {
+          "id": "scriptvault.file",
+          "name": "读取源码",
+          "method": "GET",
+          "path": "/api/file?path=lib/cdp.mjs",
+          "desc": "返回单个脚本的源码。path 必须落在 lib/tools/py/tests 内，扩展名限 .mjs/.js/.py，超过 512KB 返回 413。",
+          "request": {
+            "path": "lib/cdp.mjs"
+          },
+          "response": {
+            "ok": true,
+            "path": "lib/cdp.mjs",
+            "bytes": 6120,
+            "lines": 210,
+            "mtime": "2026-11-28",
+            "text": "#!/usr/bin/env node\n..."
+          },
+          "curl": "curl \"http://127.0.0.1:{port}/api/file?path=lib/cdp.mjs\""
+        },
+        {
+          "id": "scriptvault.reindex",
+          "name": "重建索引（写入）",
+          "method": "POST",
+          "path": "/api/reindex",
+          "desc": "重新扫描并覆盖 index.json，返回条目数与日期。新增脚本后调用一次即可。",
+          "request": {},
+          "response": {
+            "ok": true,
+            "total": 22,
+            "generatedAt": "2026-12-05"
+          },
+          "curl": "curl -X POST http://127.0.0.1:{port}/api/reindex"
+        },
+        {
+          "id": "scriptvault.health",
+          "name": "健康检查",
+          "method": "GET",
+          "path": "/api/health",
+          "desc": "探活接口，返回 app=scriptvault、pid、端口与脚本总数。",
+          "request": {},
+          "response": {
+            "ok": true,
+            "app": "scriptvault",
+            "pid": 6264,
+            "port": 57913,
+            "total": 22
+          },
+          "curl": "curl http://127.0.0.1:{port}/api/health"
+        }
+      ]
+    }
+  ]
 }

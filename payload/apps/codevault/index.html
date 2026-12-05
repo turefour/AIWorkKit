@@ -5,6 +5,57 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CodeVault · 本地工程索引库</title>
 <link rel="stylesheet" href="assets/style.css?v=20261126a">
+<!-- 统一主题：浅色渐变令牌 + 弱化动效，在本页自身样式之后加载 -->
+<link rel="stylesheet" href="/shared/theme.css?v=20261205" />
+<style>
+/* ---- 把原深色硬编码收敛到统一令牌（浅色渐变） ---- */
+.topbar { background: rgba(255,255,255,.86); }
+.glyph { border-color: var(--accent-line); }
+
+.item.on {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.dot.empty { background: var(--line-strong); }
+.dot.live { background: var(--accent); box-shadow: 0 0 0 3px rgba(59,125,216,.14); }
+
+.embed-btn {
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  color: var(--accent);
+}
+.embed-btn:hover { background: var(--accent-soft); color: var(--accent-hover); }
+.embed-link { border-bottom-color: var(--line-strong); }
+.embed-frame { background: #fff; }
+
+.badge.kind { border-color: var(--accent-line); color: var(--accent); background: var(--accent-soft); }
+.badge.ok { border-color: #cfe8db; color: var(--ok); background: #f1faf5; }
+
+.file { border-bottom-color: var(--line); }
+.file code { color: #2b62ad; }
+.issue { border-bottom-color: var(--line); }
+
+.codehead button { background: #fff; color: var(--text-dim); border-color: var(--line-strong); }
+.codehead button:hover { color: var(--accent); border-color: var(--accent); }
+
+pre { background: #f7f9fc; color: #33404f; }
+pre .k { color: #b3261e; }
+pre .s { color: #1a7f4b; }
+pre .c { color: var(--text-faint); }
+pre .n { color: #1f6feb; }
+
+.lv.P0 { background: #fdf2f1; color: var(--err); border-color: #f0cdca; }
+.lv.P1 { background: #fdf5ee; color: #b45309; border-color: #f2dcc4; }
+.lv.P2 { background: #fdf8ec; color: var(--warn); border-color: #f0e0bf; }
+.lv.P3 { background: var(--panel-2); color: var(--text-faint); border-color: var(--line); }
+
+table.grid td code { color: #2b62ad; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chip.on { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent); }
+
+.footer { background: rgba(255,255,255,.7); }
+</style>
 </head>
 <body>
 

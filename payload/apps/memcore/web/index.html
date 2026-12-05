@@ -23,20 +23,19 @@
     font: 14px/1.6 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
   }
   header {
-    position: sticky; top: 0; z-index: 5; background: rgba(14,17,22,.94);
+    position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.88);
     border-bottom: 1px solid var(--line); padding: 12px 18px;
     display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-    backdrop-filter: blur(6px);
   }
   h1 { font-size: 16px; margin: 0; font-weight: 600; letter-spacing: .3px; }
   .sub { color: var(--dim); font-size: 12px; }
   .spacer { flex: 1; }
   button {
-    background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+    background: #fff; color: var(--text); border: 1px solid var(--line-strong);
     border-radius: 6px; padding: 6px 11px; font-size: 13px; cursor: pointer;
   }
   button:hover { border-color: var(--accent); color: var(--accent); }
-  button.primary { border-color: #2f6d5b; color: var(--accent); }
+  button.primary { border-color: var(--accent); color: var(--accent); }
   nav { display: flex; gap: 4px; padding: 10px 18px 0; }
   nav a {
     padding: 6px 12px; border-radius: 6px 6px 0 0; color: var(--dim);
@@ -58,22 +57,22 @@
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
   th { color: var(--dim); font-weight: 500; font-size: 12px; }
-  code { background: #0b0f14; padding: 1px 5px; border-radius: 4px; color: #9fd3c0; font-size: 12px; }
+  code { background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; color: #2b62ad; font-size: 12px; }
   input, select, textarea {
-    background: #0b0f14; color: var(--text); border: 1px solid var(--line);
+    background: #fff; color: var(--text); border: 1px solid var(--line-strong);
     border-radius: 6px; padding: 7px 9px; font: inherit;
   }
   input:focus, textarea:focus { outline: none; border-color: var(--accent); }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .grow { flex: 1; min-width: 220px; }
   .tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); }
-  .tag.note { color: var(--accent); border-color: #2f6d5b; }
-  .tag.hit { color: var(--warn); border-color: #6d5a2f; }
+  .tag.note { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+  .tag.hit { color: var(--warn); border-color: #f0e0bf; background: #fdf8ec; }
   .empty { color: var(--dim); padding: 18px 0; }
   .graph-wrap {
     position: relative; height: 520px; border: 1px solid var(--line); border-radius: 8px;
     overflow: hidden;
-    background: radial-gradient(circle at 50% 45%, #18202a 0%, #0f1319 70%);
+    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f2f6fb 70%);
   }
   #g-canvas { display: block; width: 100%; height: 100%; cursor: grab; }
   #g-canvas.dragging { cursor: grabbing; }
@@ -86,6 +85,8 @@
   }
   .toast.on { opacity: 1; transform: none; }
 </style>
+<!-- 统一主题：浅色渐变令牌 + 弱化动效，必须在本页内联样式之后加载 -->
+<link rel="stylesheet" href="/shared/theme.css?v=20261205" />
 </head>
 <body>
 <header>
@@ -591,18 +592,18 @@ $('s-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch();
 /* --------------------- 可视化：记忆图谱 + 活跃度热力图 --------------------- */
 
 const TYPE_COLOR = {
-  constraint: '#e0736b', habit: '#5ec8a8', preference: '#7fb0e8', direction: '#e0b354',
-  decision: '#b79ae8', lesson: '#e0a06b', 'task-end': '#8fd6c0', pointer: '#9aa7b8'
+  constraint: '#c9493f', habit: '#2f9e88', preference: '#4a86c8', direction: '#b9832c',
+  decision: '#8871cf', lesson: '#c07f42', 'task-end': '#3fa88f', pointer: '#7b8798'
 };
 
 let GV = null;
 const gCanvas = $('g-canvas');
 
 function nodeColor(n) {
-  if (n.kind === 'keyword') return '#5ec8a8';
-  if (n.kind === 'hub') return '#e0b354';
-  if (n.kind === 'session') return '#59657a';
-  return TYPE_COLOR[n.type] || '#9aa7b8';
+  if (n.kind === 'keyword') return '#2f9e88';
+  if (n.kind === 'hub') return '#b9832c';
+  if (n.kind === 'session') return '#54627a';
+  return TYPE_COLOR[n.type] || '#7b8798';
 }
 
 /* 手写力导向：节点少（<200），O(n²) 足够，且不引任何第三方库 */
@@ -680,7 +681,7 @@ function drawGraph() {
   const X = (x) => cx + (x - cx) * s;
   const Y = (y) => cy + (y - cy) * s;
 
-  ctx.strokeStyle = 'rgba(120,150,180,0.18)';
+  ctx.strokeStyle = 'rgba(70,90,115,0.20)';
   ctx.lineWidth = 1;
   for (const e of g.edges || []) {
     ctx.beginPath();
@@ -698,7 +699,7 @@ function drawGraph() {
     ctx.fill();
     ctx.globalAlpha = 1;
     if (GV.sel === n.id) {
-      ctx.strokeStyle = '#e6f4ef';
+      ctx.strokeStyle = '#1b2430';
       ctx.lineWidth = 2;
       ctx.stroke();
     }
@@ -709,7 +710,7 @@ function drawGraph() {
     const show = n.kind === 'keyword' || n.kind === 'hub' || s > 1.5 || GV.sel === n.id || GV.hover === n.id;
     if (!show) continue;
     const text = n.label;
-    ctx.fillStyle = n.kind === 'keyword' ? '#9fe0cb' : n.kind === 'hub' ? '#e8cf9a' : '#c7d2e0';
+    ctx.fillStyle = n.kind === 'keyword' ? '#0d8a7a' : n.kind === 'hub' ? '#a3711c' : '#5d6b7c';
     ctx.textAlign = 'center';
     ctx.fillText(text, X(n.x), Y(n.y) - Math.max(6, (n.size || 6) * 0.5 * s + 4));
   }
@@ -752,7 +753,7 @@ function drawHeat(timeline) {
   const max = Math.max(1, ...timeline.map((d) => d.messages + d.notes));
 
   ctx.font = '10px "Microsoft YaHei", sans-serif';
-  ctx.fillStyle = '#8794a5';
+  ctx.fillStyle = '#6b7787';
   ctx.fillText('少', 8, h - 4);
   ctx.fillText('多', 8 + 4 * (cell + gap) + 12, h - 4);
 
@@ -763,8 +764,8 @@ function drawHeat(timeline) {
     const x = 8 + col * (cell + gap);
     const y = 8 + row * (cell + gap);
     ctx.fillStyle = v
-      ? 'rgba(94,200,168,' + (0.18 + 0.82 * Math.min(1, v / max)).toFixed(3) + ')'
-      : '#1b232d';
+      ? 'rgba(47,158,136,' + (0.18 + 0.82 * Math.min(1, v / max)).toFixed(3) + ')'
+      : '#e8edf4';
     ctx.fillRect(x, y, cell, cell);
   });
 }
