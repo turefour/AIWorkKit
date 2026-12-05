@@ -4,7 +4,7 @@
 目标机解压后双击 `installer.exe` 即可，**不需要预装 Node、Git 或浏览器**。
 
 ```
-下载 AIWorkKit-2.0.0.zip  →  解压  →  双击 installer.exe  →  完成
+下载 AIWorkKit-2.4.0.zip  →  解压  →  双击 installer.exe  →  完成
 ```
 
 安装器会先做环境检测并说明将安装什么，**确认后**才开始；装完自动跑一轮自检（18 项），全通过才显示「部署完成」。
