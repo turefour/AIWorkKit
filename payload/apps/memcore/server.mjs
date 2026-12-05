@@ -14,6 +14,7 @@
  *   GET    /                     记忆浏览器（单文件页面）
  *   GET    /api/health           存活探针（app=memcore，launch/stop 靠它认身份）
  *   GET    /api/overview         统计 + 数据源 + 记忆正文
+ *   GET    /api/blocks           分块视图（项目 → 方向/命令 → 条目/语法）
  *   GET    /api/stats            仅统计
  *   GET    /api/memory           完整 MEMORY.md（text/markdown）
  *   GET    /api/rule             常驻规则 memcore.mdc（text/markdown）
@@ -50,6 +51,7 @@ import {
   sources,
   capabilities
 } from './lib/api.mjs';
+import { blocks } from './lib/blocks.mjs';
 
 const HOST = process.env.MEMCORE_HOST || '127.0.0.1';
 let PORT = Number(process.env.MEMCORE_PORT || 57912);
@@ -88,6 +90,12 @@ app.get('/api/stats', (ctx) => {
 app.get('/api/overview', (ctx) => {
   const o = overview();
   ctx.json(200, { ...o, budget: cfg });
+});
+
+app.get('/api/blocks', (ctx) => {
+  // 分块视图：项目 → 方向/命令 → 条目/语法；force=1 跳过 8 秒缓存
+  const force = ctx.query.get('force') === '1';
+  ctx.json(200, blocks({ force }));
 });
 
 app.get('/api/graph', (ctx) => {

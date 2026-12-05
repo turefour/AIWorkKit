@@ -733,8 +733,70 @@
       "id": "memcore",
       "title": "记忆库 · memcore",
       "port": "memcore",
-      "desc": "记忆归档：自动抽取 + 人工条目录入，生成每会话注入的 memcore.mdc，图谱页看项目—主题—会话结构。",
+      "desc": "记忆归档：自动抽取 + 人工条目录入，生成每会话注入的 memcore.mdc，首屏按项目分块查看方向、命令与语法，图谱页看项目—主题—会话结构。",
       "endpoints": [
+        {
+          "id": "memcore.blocks",
+          "name": "分块视图（输出）",
+          "method": "GET",
+          "path": "/api/blocks",
+          "desc": "一级块=项目，二级=方向与常用命令，三级=条目与操作语法。全部由 store 归并得出，不新增数据；?force=1 跳过 8 秒缓存。",
+          "request": null,
+          "response": {
+            "ok": true,
+            "totals": {
+              "projects": 24,
+              "sessions": 76,
+              "messages": 234,
+              "facts": 49,
+              "notes": 4,
+              "commands": 9
+            },
+            "blocks": [
+              {
+                "name": "CodeBuddy Pulse",
+                "path": "c:/users/gh/codebuddy/20261029081733/pulse",
+                "loose": false,
+                "stats": {
+                  "sessions": 26,
+                  "messages": 141,
+                  "facts": 1,
+                  "directions": 8,
+                  "actions": 8,
+                  "atoms": 3
+                },
+                "directions": [
+                  {
+                    "title": "实时看板改成分组卡片",
+                    "conv": "会话 id",
+                    "msgs": 6
+                  }
+                ],
+                "actions": [
+                  {
+                    "text": "新增",
+                    "count": 9
+                  }
+                ],
+                "atoms": [
+                  {
+                    "kind": "script",
+                    "text": "app.js",
+                    "count": 3
+                  }
+                ],
+                "rules": [
+                  {
+                    "type": "habit",
+                    "label": "习惯",
+                    "text": "改动后先跑一次健康检查再汇报"
+                  }
+                ]
+              }
+            ]
+          },
+          "curl": "curl http://127.0.0.1:{port}/api/blocks"
+        },
         {
           "id": "memcore.sources",
           "name": "数据源健康（输出）",
@@ -1114,7 +1176,7 @@
           "request": null,
           "response": {
             "ok": true,
-            "version": "2.3.0"
+            "version": "2.4.0"
           },
           "curl": "curl -X GET http://127.0.0.1:{port}/api/health"
         }
