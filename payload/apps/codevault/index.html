@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CodeVault · 本地工程索引库</title>
 <link rel="stylesheet" href="assets/style.css?v=20261126a">
-<!-- 统一主题：浅色渐变令牌 + 弱化动效，在本页自身样式之后加载 -->
-<link rel="stylesheet" href="/shared/theme.css?v=20261205" />
 <style>
 /* ---- 把原深色硬编码收敛到统一令牌（浅色渐变） ---- */
 .topbar { background: rgba(255,255,255,.86); }
@@ -21,11 +19,11 @@
 .dot.live { background: var(--accent); box-shadow: 0 0 0 3px rgba(59,125,216,.14); }
 
 .embed-btn {
-  background: #fff;
-  border: 1px solid var(--line-strong);
+  background-image: linear-gradient(135deg, rgba(59,125,216,.16), rgba(18,160,143,.13) 55%, rgba(123,107,212,.12));
+  border: 1px solid var(--accent-line);
   color: var(--accent);
 }
-.embed-btn:hover { background: var(--accent-soft); color: var(--accent-hover); }
+.embed-btn:hover { background-image: linear-gradient(100deg, rgba(59,125,216,.30), rgba(18,160,143,.24) 55%, rgba(123,107,212,.24)); color: var(--accent-hover); }
 .embed-link { border-bottom-color: var(--line-strong); }
 .embed-frame { background: #fff; }
 
@@ -36,7 +34,7 @@
 .file code { color: #2b62ad; }
 .issue { border-bottom-color: var(--line); }
 
-.codehead button { background: #fff; color: var(--text-dim); border-color: var(--line-strong); }
+.codehead button { color: var(--text-dim); border-color: var(--line-strong); }
 .codehead button:hover { color: var(--accent); border-color: var(--accent); }
 
 pre { background: #f7f9fc; color: #33404f; }
@@ -56,6 +54,8 @@ table.grid td code { color: #2b62ad; }
 
 .footer { background: rgba(255,255,255,.7); }
 </style>
+<!-- 统一主题：浅色渐变令牌 + 按钮色板，必须在本页内联样式之后加载 -->
+<link rel="stylesheet" href="/shared/theme.css?v=20261205b" />
 </head>
 <body>
 

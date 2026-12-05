@@ -195,9 +195,21 @@ textarea:focus {
   box-shadow: 0 0 0 3px rgba(59, 125, 216, .12);
 }
 
-button {
+/* ---------- 按钮系统 ----------
+   页面各写各的类名（.btn / .icon-btn / .act / .tab ...），这些类名的特异性
+   高于裸 button，会把统一渐变盖掉——所以这里按「元素 + 常见类名」全覆盖。
+   层次：基础淡渐变 → 选中(薄荷蓝) → 主按钮(满色带) → 恢复(绿) → 危险(红琥珀) → 幽灵(近透明)。
+   只覆盖背景/描边/文字/阴影，尺寸、内边距、圆角仍由各页面自己决定。 */
+
+button,
+input[type="button"], input[type="submit"], input[type="reset"],
+.btn, .icon-btn, .act, .tab,
+a.btn, a.button,
+button.btn, button.icon-btn, button.act, button.tab {
   background-color: #fff;
-  background-image: linear-gradient(135deg, rgba(59, 125, 216, .10), rgba(18, 160, 143, .10) 55%, rgba(123, 107, 212, .08));
+  background-image: linear-gradient(135deg, rgba(59, 125, 216, .13), rgba(18, 160, 143, .12) 52%, rgba(123, 107, 212, .11));
+  background-size: 200% 100%;
+  background-position: 0% 50%;
   color: var(--text);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
@@ -206,41 +218,88 @@ button {
   box-shadow: var(--shadow-soft);
 }
 
-button:hover {
+button:hover,
+.btn:hover, .icon-btn:hover, .act:hover, .tab:hover,
+button.btn:hover, button.icon-btn:hover, button.tab:hover,
+button.act:hover:not(:disabled), button.tab:hover:not(:disabled),
+button.icon-btn:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent-hover);
-  background-image: linear-gradient(100deg, rgba(59, 125, 216, .26), rgba(18, 160, 143, .22) 50%, rgba(123, 107, 212, .20));
+  background-image: linear-gradient(100deg, rgba(59, 125, 216, .28), rgba(18, 160, 143, .24) 50%, rgba(123, 107, 212, .22));
   background-size: 220% 100%;
   animation: ak-btn-flow 5s ease-in-out infinite alternate;
   box-shadow: 0 2px 12px -8px rgba(59, 125, 216, .55);
 }
 
 /* 主按钮：走满整条色带，长期缓慢流动，成为画面里唯一的高饱和元素 */
-button.primary {
+button.primary,
+.act.primary, button.act.primary,
+.btn.primary, a.btn.primary {
   background-color: var(--accent);
   background-image: linear-gradient(100deg, #3b7dd8 0%, #4a8ade 28%, #12a08f 64%, #7b6bd4 100%);
   background-size: 220% 100%;
   border-color: #3b7dd8;
   color: #fff;
   animation: ak-btn-flow 12s ease-in-out infinite alternate;
+  box-shadow: 0 6px 18px -11px rgba(59, 125, 216, .65);
 }
 
-button.primary:hover {
+button.primary:hover,
+.act.primary:hover, button.act.primary:hover:not(:disabled) {
   border-color: var(--accent-hover);
   color: #fff;
   animation-duration: 6s;
 }
 
-button.ghost {
+/* 选中态 tab：中等强度渐变，不抢主按钮 */
+.tab.on, button.tab.on,
+button.on {
+  background-color: rgba(18, 160, 143, .10);
+  background-image: linear-gradient(100deg, rgba(18, 160, 143, .22), rgba(59, 125, 216, .18) 55%, rgba(18, 160, 143, .22));
+  background-size: 200% 100%;
+  border-color: var(--accent-line);
+  color: var(--accent-hover);
+  animation: ak-btn-flow 9s ease-in-out infinite alternate;
+}
+
+/* 语义变体：仍保留色相，但同样是渐变而非平涂 */
+.act.restore, button.restore {
+  background-image: linear-gradient(100deg, rgba(18, 160, 143, .20), rgba(59, 125, 216, .14) 58%, rgba(47, 158, 110, .22));
+  border-color: #a9d9cf;
+  color: #0f7a6c;
+}
+
+.act.danger, button.danger, .btn.danger {
+  background-image: linear-gradient(100deg, rgba(208, 82, 74, .20), rgba(200, 137, 27, .16) 58%, rgba(208, 82, 74, .22));
+  border-color: #e8b8b3;
+  color: #a83a33;
+}
+
+.act.danger:hover:not(:disabled), button.danger:hover, .btn.danger:hover {
+  border-color: #d98d86;
+  color: #93302a;
+  background-image: linear-gradient(100deg, rgba(208, 82, 74, .30), rgba(200, 137, 27, .24) 58%, rgba(208, 82, 74, .32));
+}
+
+/* 幽灵按钮：常态只留一丝渐变，hover 才亮起来 */
+button.ghost,
+.ghost, button.act.ghost {
   background-color: transparent;
-  background-image: none;
+  background-image: linear-gradient(135deg, rgba(59, 125, 216, .07), rgba(18, 160, 143, .06));
   box-shadow: none;
 }
 
-button.ghost:hover {
-  background-color: rgba(255, 255, 255, .7);
-  background-image: linear-gradient(135deg, rgba(59, 125, 216, .12), rgba(18, 160, 143, .12));
+button.ghost:hover,
+.ghost:hover, button.act.ghost:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, .72);
+  background-image: linear-gradient(135deg, rgba(59, 125, 216, .16), rgba(18, 160, 143, .14));
   animation: none;
+}
+
+/* 禁用态不参与流动 */
+button:disabled, .act:disabled, .btn:disabled {
+  animation: none !important;
+  opacity: .5;
 }
 
 /* ---------- 通用卡片 ---------- */
@@ -250,6 +309,47 @@ button.ghost:hover {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow-soft);
+}
+
+/* ---------- 表面分层：让块从流动背景里「浮」出来 ----------
+   背景是带色斑的浅色层，块必须是不透明的白 + 更深描边 + 一层向下的投影，
+   层级则靠底色深浅区分：一级纯白 → 三级浅灰蓝，越深越靠内。 */
+
+.card, .panel, .kpi, .blk, .surface, .tile {
+  background: #fff;
+  border-color: var(--line-strong);
+  box-shadow: 0 1px 2px rgba(27, 36, 48, .05), 0 12px 30px -22px rgba(27, 36, 48, .50);
+}
+
+.blk {
+  background-image: linear-gradient(180deg, #ffffff 0%, #fbfcff 100%);
+}
+
+.mini {
+  background: #f7fafd;
+  border-color: var(--line);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(27, 36, 48, .04);
+}
+
+.chip {
+  background: #fff;
+  border-color: var(--line-strong);
+  box-shadow: 0 1px 1px rgba(27, 36, 48, .03);
+}
+
+.graph-wrap {
+  background: #fff;
+  border-color: var(--line-strong);
+  box-shadow: 0 1px 2px rgba(27, 36, 48, .05), 0 12px 30px -22px rgba(27, 36, 48, .45);
+}
+
+/* 顶栏也垫一层实色，避免滚动内容与背景色斑糊在一起 */
+header.topbar,
+header.top,
+.app > header:not(.panel-head) {
+  background: rgba(255, 255, 255, .88);
+  backdrop-filter: none;
+  box-shadow: 0 1px 0 var(--line), 0 8px 20px -18px rgba(27, 36, 48, .45);
 }
 
 code, kbd, pre, samp {
