@@ -40,11 +40,19 @@
 - 语义变体各自成渐变：主按钮满色带、选中 tab 薄荷蓝、恢复绿、危险红琥珀、幽灵仅一丝渐变，禁用态停止流动
 - 块表面分层：`card` / `panel` / `kpi` / `blk` 改纯白 + 更深描边 + 向下投影，三级 `mini` 用浅灰蓝，`chip` 白底深描边；顶栏垫实色，避免与背景色斑糊在一起
 - 修正加载顺序：`scriptvault`、`codevault` 的内联样式原在 `theme.css` 之后，已统一改为主题最后加载
+- 补漏第二轮：eco 的 `button.mini` / scriptvault 的 `.seg button` 仍有自己的底色，已并入统一渐变；`.mini` 的表面底色收窄为 `.mini:not(button)`，避免吃掉 eco 小按钮的渐变
+
+版本统一（本机安装目录）
+
+- `deploy.ps1` 增加 pulse→eco 升级迁移：旧配置的 `ports.pulse` 自动改写为 `ports.eco`（端口不变）、`apps` 清单同步替换，避免升级后内嵌看板退化到 57821 兜底端口而一直离线
+- 安装目录 `apps\pulse`（改名前的代码 + `.pulse` 历史数据）归档到 `state\legacy-pulse`，`apps` 只保留 6 个应用与 `_shared`
+- `config\deploy.json` 端口统一为 4xxxx 段（codevault 47910 / eco 47821 / tuner 47822 / errvault 47911 / memcore 47912 / scriptvault 47913），`VERSION` 由 1.1.2 更正为 2.4.0
 
 校验
 
-- `node --check` 两个后端文件通过；`/api/blocks` 实测 200，返回 25 块（项目 24 + 全局 1）、76 会话 / 234 指令 / 53 条目
-- 无头 Edge 实测计算样式：memcore 9 / errvault 7 / tuner 7 / codevault 2 个按钮 `background-image` 全为 `linear-gradient`，`ak-btn-flow` 生效；`.blk` 为白底 + `rgb(207,216,229)` 描边 + 投影，`.mini` 为 `rgb(247,250,253)`
+- `node --check` 两个后端文件通过；`/api/blocks` 实测 200，返回 23 块
+- 无头 Edge 实测计算样式：六个页面可见按钮 100% 为 `linear-gradient`（codevault 2 / eco 85 / tuner 7 / errvault 7 / memcore 9 / scriptvault 6），`ak-btn-flow` 与 `body::before` 的 `ak-flow` 均生效；`.blk` 为白底 + `rgb(207,216,229)` 描边 + 投影
+- 本机安装版六服务全部 200 且引用 `/shared/theme.css`；`/api/services` 返回 eco / tuner / errvault / memcore / scriptvault 全部 online
 - 无头 Edge 实测：25 块渲染、首屏展开 3 块、检索命中高亮、全部展开 25 / 收起 0、1440px 下三级两列、输入 `<img>` 不落地、控制台 0 报错
 - 动效实测：`body::before` 的 `animationName` 为 `ak-flow`，主按钮为 `ak-btn-flow 12s`
 

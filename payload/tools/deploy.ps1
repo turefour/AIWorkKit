@@ -209,6 +209,25 @@ if ((Test-Path $configFile) -and -not $ResetConfig) {
   $config = Get-Content $configFile -Raw -Encoding UTF8 | ConvertFrom-Json
   $oldVersion = [string]$config.version
   $configDirty = $false
+  # 2.4.0 起 pulse 改名 eco：旧配置里的 ports.pulse 新代码完全不读，
+  # 不迁移就会退化到 57821 兜底端口，内嵌看板永远显示离线。
+  $portNames = @($config.ports.PSObject.Properties.Name)
+  if (($portNames -contains 'pulse') -and ($portNames -notcontains 'eco')) {
+    $pulsePort = $config.ports.pulse
+    $config.ports | Add-Member -NotePropertyName eco -NotePropertyValue $pulsePort -Force
+    $config.ports.PSObject.Properties.Remove('pulse')
+    $configDirty = $true
+    Say ("  [move] ports.pulse({0}) -> ports.eco" -f $pulsePort) 'Green'
+  }
+  if (@($config.apps) -contains 'pulse') {
+    $config.apps = @(@($config.apps) | ForEach-Object { if ($_ -eq 'pulse') { 'eco' } else { $_ } } | Select-Object -Unique)
+    $configDirty = $true
+    Say '  [move] apps: pulse -> eco' 'Green'
+  }
+  # 旧安装目录里的 apps\pulse 是改名前的代码（含 .pulse 历史数据）：不删除，只提醒
+  if (Test-Path (Join-Path $Target 'apps\pulse')) {
+    Say '  [info] 发现旧版 apps\pulse（已由 eco 取代），可手动归档到 state\legacy-pulse' 'DarkYellow'
+  }
   # 升级补齐：旧 deploy.json 没有新服务的端口/清单时补上，否则 launch 拿到 undefined
   if (-not $config.ports.PSObject.Properties['memcore']) {
     $config.ports | Add-Member -NotePropertyName memcore -NotePropertyValue $MemcorePort -Force

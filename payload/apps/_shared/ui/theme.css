@@ -205,7 +205,8 @@ button,
 input[type="button"], input[type="submit"], input[type="reset"],
 .btn, .icon-btn, .act, .tab,
 a.btn, a.button,
-button.btn, button.icon-btn, button.act, button.tab {
+button.btn, button.icon-btn, button.act, button.tab,
+button.mini, .seg button {
   background-color: #fff;
   background-image: linear-gradient(135deg, rgba(59, 125, 216, .13), rgba(18, 160, 143, .12) 52%, rgba(123, 107, 212, .11));
   background-size: 200% 100%;
@@ -222,7 +223,8 @@ button:hover,
 .btn:hover, .icon-btn:hover, .act:hover, .tab:hover,
 button.btn:hover, button.icon-btn:hover, button.tab:hover,
 button.act:hover:not(:disabled), button.tab:hover:not(:disabled),
-button.icon-btn:hover:not(:disabled) {
+button.icon-btn:hover:not(:disabled),
+button.mini:hover, .seg button:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent-hover);
   background-image: linear-gradient(100deg, rgba(59, 125, 216, .28), rgba(18, 160, 143, .24) 50%, rgba(123, 107, 212, .22));
@@ -253,7 +255,7 @@ button.primary:hover,
 
 /* 选中态 tab：中等强度渐变，不抢主按钮 */
 .tab.on, button.tab.on,
-button.on {
+button.on, .seg button.on, .mini.on {
   background-color: rgba(18, 160, 143, .10);
   background-image: linear-gradient(100deg, rgba(18, 160, 143, .22), rgba(59, 125, 216, .18) 55%, rgba(18, 160, 143, .22));
   background-size: 200% 100%;
@@ -325,7 +327,8 @@ button:disabled, .act:disabled, .btn:disabled {
   background-image: linear-gradient(180deg, #ffffff 0%, #fbfcff 100%);
 }
 
-.mini {
+/* 三级块容器：eco 里 .mini 是按钮，不能吃掉按钮渐变，所以只作用于非按钮元素 */
+.mini:not(button) {
   background: #f7fafd;
   border-color: var(--line);
   box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(27, 36, 48, .04);
